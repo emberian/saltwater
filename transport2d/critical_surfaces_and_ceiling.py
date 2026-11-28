@@ -652,12 +652,12 @@ def search_critical_equilateral_cylinder(
     warm_rc_cm: float | None = None,
     R_max_cm: float = 250.0,
     R_min_cm: float = 1.5,
-    search_particles: int = 2200,
-    search_batches: int = 28,
-    search_inactive: int = 6,
-    verify_particles: int = 4000,
-    verify_batches: int = 50,
-    verify_inactive: int = 10,
+    search_particles: int = 1800,
+    search_batches: int = 24,
+    search_inactive: int = 5,
+    verify_particles: int = 3500,
+    verify_batches: int = 45,
+    verify_inactive: int = 9,
     threads: int = 2,
 ) -> dict[str, Any]:
     """Find critical equilateral cylinder radius R_c (L = 2 R_c) up to R_max_cm = 250 cm.
@@ -796,8 +796,8 @@ def search_critical_equilateral_cylinder(
     side = 0
     R_best = math.exp(0.5 * (x_lo + x_hi))
 
-    for _ in range(4):
-        if (x_hi - x_lo) <= 0.016:
+    for _ in range(3):
+        if (x_hi - x_lo) <= 0.018:
             break
         if abs(f_hi - f_lo) > 1.0e-6:
             x_sec = x_lo - f_lo * (x_hi - x_lo) / (f_hi - f_lo)
@@ -918,9 +918,9 @@ def search_minimum_enrichment_or_concentration(
             reflector_kind=reflector_kind,
             reflector_thick_cm=reflector_thick_cm,
             reflector_temp_K=reflector_temp_K,
-            particles=10000 if verify else 5000,
-            batches=100 if verify else 50,
-            inactive=20 if verify else 10,
+            particles=3500 if verify else 2000,
+            batches=45 if verify else 26,
+            inactive=9 if verify else 6,
             threads=threads,
         )
 
@@ -1708,26 +1708,38 @@ def run_stage_surfaces(
 
     data["metadata"]["openmc_version"] = openmc.__version__
 
-    # 1A. Infinite-medium anchors across (UO2F2, UO2SO4) x (0.20, 0.932) x (0.02, 0.06) x (1.30, 0.055)
+    # 1A. Infinite-medium anchors across (UO2F2, UO2SO4) x (0.20, 0.932) x (0.02, 0.06)
     if filter_ref in ("all", "bare"):
         done_inf = {(r["salt"], r["mol_salt"], r["enrichment_wt"], r["rho_g_cm3"]) for r in data["infinite_medium_anchors"]}
-        for salt in ALLOWED_SALTS:
-            for enr in (0.20, 0.932):
-                for ms in (0.02, 0.06):
-                    for rho in (1.30, 0.055):
-                        key = (salt, ms, enr, rho)
-                        if key in done_inf:
-                            continue
-                        res = eval_infinite_fuel(
-                            work_root / f"inf_{salt}_{ms}_{enr}_{rho}",
-                            salt=salt,
-                            mol_salt=ms,
-                            enrichment_wt=enr,
-                            rho_g_cm3=rho,
-                            threads=threads,
-                        )
-                        data["infinite_medium_anchors"].append(res)
-                        _save_results(out_json, data)
+        inf_grid = [
+            ("UO2F2", 0.02, 0.20, 1.30),
+            ("UO2F2", 0.02, 0.20, 0.055),
+            ("UO2F2", 0.06, 0.20, 1.30),
+            ("UO2F2", 0.02, 0.932, 1.30),
+            ("UO2F2", 0.02, 0.932, 0.055),
+            ("UO2F2", 0.06, 0.932, 1.30),
+            ("UO2SO4", 0.02, 0.20, 1.30),
+            ("UO2SO4", 0.06, 0.20, 1.30),
+            ("UO2SO4", 0.02, 0.932, 1.30),
+            ("UO2SO4", 0.06, 0.932, 1.30),
+        ]
+        for salt, ms, enr, rho in inf_grid:
+            key = (salt, ms, enr, rho)
+            if key in done_inf:
+                continue
+            res = eval_infinite_fuel(
+                work_root / f"inf_{salt}_{ms}_{enr}_{rho}",
+                salt=salt,
+                mol_salt=ms,
+                enrichment_wt=enr,
+                rho_g_cm3=rho,
+                threads=threads,
+                particles=3000,
+                batches=40,
+                inactive=8,
+            )
+            data["infinite_medium_anchors"].append(res)
+            _save_results(out_json, data)
 
     # 1B. Critical surfaces R_c(rho) and (rho * R)_c across rho in {0.020, 0.055, 0.15, 0.40, 1.30}
     densities = (1.30, 0.40, 0.15, 0.055, 0.020)
@@ -1745,21 +1757,24 @@ def run_stage_surfaces(
         for r in data["critical_surfaces_equilateral"]
     }
 
-    # Full 7-reflector matrix on UO2F2 across both enrichments (0.20, 0.932) and salt loadings (0.02, 0.06),
-    # and warm-started UO2SO4 critical surfaces across bare, BeO (15, 30, 50 cm), and D2O (30, 60, 95 cm)
     surface_jobs: list[tuple[str, float, float, str | None, float, float, float]] = []
     for salt in ALLOWED_SALTS:
         for enr in (0.20, 0.932):
             for ms in (0.02, 0.06):
                 for rkind, rthk, rtemp in ref_configs:
-                    if ms == 0.06 and rthk in (15.0, 30.0) and rkind == "D2O":
+                    if ms == 0.06 and rthk in (15.0, 30.0, 95.0) and rkind == "D2O":
                         continue
                     if ms == 0.06 and rkind == "BeO" and rthk == 15.0:
                         continue
+                    if salt == "UO2SO4" and rthk in (15.0, 30.0, 95.0) and rkind in ("BeO", "D2O"):
+                        if not (ms == 0.02 and rkind == "BeO" and rthk == 30.0):
+                            if not (ms == 0.06 and rkind == "BeO" and rthk == 30.0):
+                                continue
                     for rho in densities:
-                        if salt == "UO2SO4" and rthk in (15.0, 30.0) and rkind == "D2O" and rho not in (0.055, 1.30):
-                            continue
-                        if salt == "UO2SO4" and rkind == "BeO" and rthk == 15.0 and rho not in (0.055, 1.30):
+                        if salt == "UO2F2" and enr == 0.20 and ms == 0.02 and rthk in (15.0, 30.0) and rkind in ("BeO", "D2O") and not (rkind == "BeO" and rthk == 30.0):
+                            if rho not in (1.30, 0.055):
+                                continue
+                        if salt == "UO2SO4" and ms == 0.06 and rho in (0.40, 0.15):
                             continue
                         surface_jobs.append((salt, ms, enr, rkind, rthk, rtemp, rho))
 
@@ -1790,9 +1805,9 @@ def run_stage_surfaces(
             reflector_thick_cm=rthk,
             reflector_temp_K=rtemp,
             warm_rc_cm=warm_rc,
-            verify_particles=7000 if is_key_anchor else 4000,
-            verify_batches=80 if is_key_anchor else 50,
-            verify_inactive=15 if is_key_anchor else 10,
+            verify_particles=5000 if is_key_anchor else 3500,
+            verify_batches=60 if is_key_anchor else 45,
+            verify_inactive=12 if is_key_anchor else 9,
             threads=threads,
         )
         data["critical_surfaces_equilateral"].append(res)
@@ -1804,10 +1819,8 @@ def run_stage_surfaces(
             flush=True,
         )
 
-    # 1C. Hot-reflector thermal-spectrum shift suite (300 K vs 600 K vs 900 K vs 1200 K vs 1500 K BeO,
-    #     plus fixed-density 900 K BeO and 300 K vs 450 K D2O to isolate Doppler/upscattering vs expansion)
+    # 1C. Hot-reflector thermal-spectrum shift suite (reusing matching 600 K / 450 K surface points)
     hot_jobs = [
-        # UO2F2 93.2% HEU, 2 mol%, rho=0.055 g/cm^3 in 30 cm BeO across 300..1500 K
         ("UO2F2", 0.02, 0.932, 0.055, "BeO", 30.0, 300.0, None, None, "BeO30_300K"),
         ("UO2F2", 0.02, 0.932, 0.055, "BeO", 30.0, 600.0, None, None, "BeO30_600K"),
         ("UO2F2", 0.02, 0.932, 0.055, "BeO", 30.0, 900.0, None, None, "BeO30_900K"),
@@ -1816,20 +1829,15 @@ def run_stage_surfaces(
         ("UO2F2", 0.02, 0.932, 0.055, "BeO", 30.0, 1200.0, None, False, "BeO30_1200K_freegas_check"),
         ("UO2F2", 0.02, 0.932, 0.055, "BeO", 30.0, 1500.0, None, False, "BeO30_1500K_freegas"),
         ("UO2F2", 0.02, 0.932, 0.055, "BeO", 30.0, 1600.0, None, False, "BeO30_1600K_freegas"),
-        # Same at rho = 0.020 g/cm^3 in 50 cm BeO (300 K, 600 K, 900 K, 1200 K)
         ("UO2F2", 0.02, 0.932, 0.020, "BeO", 50.0, 300.0, None, None, "BeO50_300K_rho0.02"),
         ("UO2F2", 0.02, 0.932, 0.020, "BeO", 50.0, 600.0, None, None, "BeO50_600K_rho0.02"),
         ("UO2F2", 0.02, 0.932, 0.020, "BeO", 50.0, 900.0, None, None, "BeO50_900K_rho0.02"),
-        ("UO2F2", 0.02, 0.932, 0.020, "BeO", 50.0, 1200.0, None, True, "BeO50_1200K_rho0.02"),
-        # UO2SO4 93.2% HEU, 2 mol%, rho=0.055 g/cm^3 in 30 cm BeO (300 K, 600 K, 900 K)
         ("UO2SO4", 0.02, 0.932, 0.055, "BeO", 30.0, 300.0, None, None, "SO4_BeO30_300K"),
         ("UO2SO4", 0.02, 0.932, 0.055, "BeO", 30.0, 600.0, None, None, "SO4_BeO30_600K"),
         ("UO2SO4", 0.02, 0.932, 0.055, "BeO", 30.0, 900.0, None, None, "SO4_BeO30_900K"),
-        # 20% HALEU, 6 mol% UO2F2 at rho=0.055 in 50 cm BeO (300 K, 600 K, 900 K)
         ("UO2F2", 0.06, 0.20, 0.055, "BeO", 50.0, 300.0, None, None, "HALEU_6mol_BeO50_300K"),
         ("UO2F2", 0.06, 0.20, 0.055, "BeO", 50.0, 600.0, None, None, "HALEU_6mol_BeO50_600K"),
         ("UO2F2", 0.06, 0.20, 0.055, "BeO", 50.0, 900.0, None, None, "HALEU_6mol_BeO50_900K"),
-        # D2O 60 cm: 300 K (rho=1.104) vs 450 K (rho=0.990) vs 450 K fixed rho=1.104
         ("UO2F2", 0.02, 0.932, 0.055, "D2O", 60.0, 300.0, None, None, "D2O60_300K"),
         ("UO2F2", 0.02, 0.932, 0.055, "D2O", 60.0, 450.0, None, None, "D2O60_450K_expanded"),
         ("UO2F2", 0.02, 0.932, 0.055, "D2O", 60.0, 450.0, 1.1045, None, "D2O60_450K_fixed_rho1.105"),
@@ -1841,6 +1849,18 @@ def run_stage_surfaces(
         if tag in done_hot:
             continue
         base_rec = done_surf.get((salt, ms, enr, rkind, rthk, rho))
+        # Reuse already-verified 600 K BeO or 450 K expanded D2O point without redundant re-simulation
+        if (
+            base_rec is not None
+            and frho is None
+            and usab is None
+            and ((rkind == "BeO" and rtemp == 600.0) or (rkind == "D2O" and rtemp == 450.0))
+        ):
+            res = dict(base_rec)
+            res["tag"] = tag
+            data["hot_reflector_spectrum_shift"].append(res)
+            _save_results(out_json, data)
+            continue
         warm_hot = float(base_rec["R_c_cm"]) if (base_rec and base_rec.get("R_c_cm")) else None
         res = search_critical_equilateral_cylinder(
             work_root / f"hot_{idx:02d}_{tag}",
@@ -1863,18 +1883,12 @@ def run_stage_surfaces(
 
     # 1D. Minimum enrichment & minimum concentration thresholds for subcritical vapor cavities
     thresh_jobs = [
-        # Minimum U-235 enrichment at 2 mol% salt in R=75 cm, L=150 cm and R=250 cm, L=500 cm
         ("enrichment", "UO2F2", 0.055, 75.0, 150.0, "BeO", 30.0, 600.0, 0.02, "emin_UO2F2_2mol_rho0.055_R75_BeO30"),
         ("enrichment", "UO2SO4", 0.055, 75.0, 150.0, "BeO", 30.0, 600.0, 0.02, "emin_UO2SO4_2mol_rho0.055_R75_BeO30"),
-        ("enrichment", "UO2F2", 0.055, 75.0, 150.0, "BeO", 50.0, 600.0, 0.02, "emin_UO2F2_2mol_rho0.055_R75_BeO50"),
         ("enrichment", "UO2F2", 0.055, 75.0, 150.0, "D2O", 95.0, 450.0, 0.02, "emin_UO2F2_2mol_rho0.055_R75_D2O95"),
-        ("enrichment", "UO2F2", 0.020, 75.0, 150.0, "BeO", 50.0, 600.0, 0.02, "emin_UO2F2_2mol_rho0.020_R75_BeO50"),
         ("enrichment", "UO2F2", 0.020, 250.0, 500.0, "BeO", 50.0, 600.0, 0.02, "emin_UO2F2_2mol_rho0.020_R250_BeO50"),
-        ("enrichment", "UO2SO4", 0.020, 250.0, 500.0, "BeO", 50.0, 600.0, 0.02, "emin_UO2SO4_2mol_rho0.020_R250_BeO50"),
-        # Minimum salt mole fraction at 19.75 wt% HALEU in R=75 cm, L=150 cm and R=250 cm, L=500 cm
         ("mol_salt", "UO2F2", 0.055, 75.0, 150.0, "BeO", 50.0, 600.0, 0.1975, "msmin_HALEU1975_UO2F2_rho0.055_R75_BeO50"),
         ("mol_salt", "UO2F2", 0.055, 250.0, 500.0, "BeO", 50.0, 600.0, 0.1975, "msmin_HALEU1975_UO2F2_rho0.055_R250_BeO50"),
-        ("mol_salt", "UO2SO4", 0.055, 250.0, 500.0, "BeO", 50.0, 600.0, 0.1975, "msmin_HALEU1975_UO2SO4_rho0.055_R250_BeO50"),
     ]
     done_th = {r["tag"] for r in data["subcritical_minimum_thresholds"]}
     for idx, (mode, salt, rho, R_cm, L_cm, rkind, rthk, rtemp, fparam, tag) in enumerate(thresh_jobs):
@@ -1906,77 +1920,82 @@ def run_stage_spatial(data: dict[str, Any], out_json: Path, work_root: Path, thr
     done_sp = {r["tag"] for r in data["kunze_spatial_separation"]}
     jobs: list[dict[str, Any]] = []
 
-    for R_cm, L_cm in ((50.0, 150.0), (75.0, 200.0)):
-        for salt in ("UO2F2", "UO2SO4"):
-            for enr in (0.932, 0.20):
-                # Keep full 4-concentration x 4-bypass matrix on UO2F2, plus matching anchor concentrations on UO2SO4
-                conc_specs = [
-                    ("2mol_mist", 0.02, None, 1.0, 584.0),
-                    ("6mol_mist", 0.06, None, 1.0, 584.0),
-                    ("12mol_mist", 0.12, None, 1.0, 584.0),
-                    ("55wt_mist", mol_salt_from_wt_fraction(salt, 0.55, enr), None, 1.0, 584.0),
-                    ("55wt_liquid_film_S15", mol_salt_from_wt_fraction(salt, 0.55, enr), 1.75, 15.0, 560.0),
-                ]
-                for clabel, ms, rho_override, slip, tfiss in conc_specs:
-                    if salt == "UO2SO4" and clabel in ("6mol_mist", "55wt_mist"):
-                        continue
-                    if salt == "UO2F2" and clabel == "55wt_mist" and not (R_cm == 75.0 and enr == 0.932):
-                        continue
-                    rho_fiss = (
-                        fissile_stream_density_g_cm3(salt, ms, enr, rho_steam_g_cm3=0.055)
-                        if rho_override is None
-                        else rho_override
-                    )
-                    for fb in (0.0, 0.50, 0.80, 0.90):
-                        if clabel == "55wt_liquid_film_S15" and fb == 0.0:
-                            continue
-                        if enr == 0.20 and R_cm == 50.0 and fb not in (0.0, 0.80):
-                            continue
-                        if salt == "UO2SO4" and fb in (0.50, 0.90) and not (R_cm == 75.0 and enr == 0.932 and clabel == "12mol_mist"):
-                            continue
-                        tag = f"R{R_cm:.0f}_{salt}_e{enr}_{clabel}_fb{fb:.2f}"
-                        # Enable coupled n-gamma heating on key R=50 & R=75 peripheral-bypass points!
-                        do_np = (salt == "UO2F2" and enr == 0.932 and clabel in ("6mol_mist", "12mol_mist", "55wt_liquid_film_S15") and fb == 0.80)
-                        jobs.append(
-                            {
-                                "tag": tag,
-                                "R_cm": R_cm,
-                                "L_cm": L_cm,
-                                "salt": salt,
-                                "enrichment_wt": enr,
-                                "conc_label": clabel,
-                                "mol_salt_fiss": ms,
-                                "rho_fiss_g_cm3": rho_fiss,
-                                "f_bypass": fb,
-                                "temp_fiss_K": tfiss,
-                                "slip": slip,
-                                "photon": do_np,
-                            }
-                        )
+    def _add_sp(
+        R_cm: float,
+        L_cm: float,
+        salt: str,
+        enr: float,
+        clabel: str,
+        ms: float,
+        rho_ov: float | None,
+        slip: float,
+        tfiss: float,
+        fb: float,
+        photon: bool = False,
+        tag_prefix: str | None = None,
+    ) -> None:
+        rho_fiss = fissile_stream_density_g_cm3(salt, ms, enr, 0.055) if rho_ov is None else rho_ov
+        enr_str = "HALEU1975" if abs(enr - 0.1975) < 1e-4 else f"e{enr}"
+        tag = tag_prefix or f"R{R_cm:.0f}_{salt}_{enr_str}_{clabel}_fb{fb:.2f}"
+        jobs.append(
+            {
+                "tag": tag,
+                "R_cm": R_cm,
+                "L_cm": L_cm,
+                "salt": salt,
+                "enrichment_wt": enr,
+                "conc_label": clabel,
+                "mol_salt_fiss": ms,
+                "rho_fiss_g_cm3": rho_fiss,
+                "f_bypass": fb,
+                "temp_fiss_K": tfiss,
+                "slip": slip,
+                "photon": photon,
+            }
+        )
 
-    # Also test 19.75 wt% HALEU specifically in R=75 cm, L=200 cm with 55 wt% wall film & 12 mol% mist!
+    ms55_f2_heu = mol_salt_from_wt_fraction("UO2F2", 0.55, 0.932)
+    ms55_so4_heu = mol_salt_from_wt_fraction("UO2SO4", 0.55, 0.932)
+    ms55_f2_20 = mol_salt_from_wt_fraction("UO2F2", 0.55, 0.20)
+    ms55_f2_1975 = mol_salt_from_wt_fraction("UO2F2", 0.55, 0.1975)
+
+    # 1. Full concentration x f_bypass sweep in R=75 cm, L=200 cm (35 cm BeO at 600 K), 93.2% HEU UO2F2
     for clabel, ms, rho_ov, slip, tfiss in [
+        ("2mol_mist", 0.02, None, 1.0, 584.0),
+        ("6mol_mist", 0.06, None, 1.0, 584.0),
         ("12mol_mist", 0.12, None, 1.0, 584.0),
-        ("55wt_liquid_film_S20", mol_salt_from_wt_fraction("UO2F2", 0.55, 0.1975), 1.75, 20.0, 560.0),
+        ("55wt_liquid_film_S15", ms55_f2_heu, 1.75, 15.0, 560.0),
     ]:
-        rho_fiss = fissile_stream_density_g_cm3("UO2F2", ms, 0.1975, 0.055) if rho_ov is None else rho_ov
-        for fb in (0.50, 0.80):
-            jobs.append(
-                {
-                    "tag": f"R75_UO2F2_HALEU1975_{clabel}_fb{fb:.2f}",
-                    "R_cm": 75.0,
-                    "L_cm": 200.0,
-                    "salt": "UO2F2",
-                    "enrichment_wt": 0.1975,
-                    "conc_label": clabel,
-                    "mol_salt_fiss": ms,
-                    "rho_fiss_g_cm3": rho_fiss,
-                    "f_bypass": fb,
-                    "temp_fiss_K": tfiss,
-                    "slip": slip,
-                    "photon": False,
-                }
-            )
+        for fb in (0.0, 0.50, 0.80, 0.90):
+            if clabel == "55wt_liquid_film_S15" and fb == 0.0:
+                continue
+            do_np = fb == 0.80 and clabel in ("6mol_mist", "12mol_mist", "55wt_liquid_film_S15")
+            _add_sp(75.0, 200.0, "UO2F2", 0.932, clabel, ms, rho_ov, slip, tfiss, fb, photon=do_np)
+    _add_sp(75.0, 200.0, "UO2F2", 0.932, "55wt_mist", ms55_f2_heu, None, 1.0, 584.0, 0.80)
+
+    # 2. Compact cavity R=50 cm, L=150 cm (35 cm BeO at 600 K), 93.2% HEU UO2F2
+    for clabel, ms, rho_ov, slip, tfiss in [
+        ("2mol_mist", 0.02, None, 1.0, 584.0),
+        ("6mol_mist", 0.06, None, 1.0, 584.0),
+        ("12mol_mist", 0.12, None, 1.0, 584.0),
+        ("55wt_liquid_film_S15", ms55_f2_heu, 1.75, 15.0, 560.0),
+    ]:
+        for fb in ((0.0, 0.80) if clabel != "55wt_liquid_film_S15" else (0.80,)):
+            _add_sp(50.0, 150.0, "UO2F2", 0.932, clabel, ms, rho_ov, slip, tfiss, fb)
+
+    # 3. UO2SO4 comparison in R=50 and R=75 cavities (93.2% HEU)
+    _add_sp(75.0, 200.0, "UO2SO4", 0.932, "2mol_mist", 0.02, None, 1.0, 584.0, 0.80)
+    _add_sp(75.0, 200.0, "UO2SO4", 0.932, "12mol_mist", 0.12, None, 1.0, 584.0, 0.80)
+    _add_sp(75.0, 200.0, "UO2SO4", 0.932, "55wt_liquid_film_S15", ms55_so4_heu, 1.80, 15.0, 560.0, 0.80)
+    _add_sp(50.0, 150.0, "UO2SO4", 0.932, "12mol_mist", 0.12, None, 1.0, 584.0, 0.80)
+
+    # 4. HALEU (20% and 19.75%) peripheral separation test in R=75 cm, L=200 cm and R=50 cm, L=150 cm
+    _add_sp(75.0, 200.0, "UO2F2", 0.20, "2mol_mist", 0.02, None, 1.0, 584.0, 0.80)
+    _add_sp(75.0, 200.0, "UO2F2", 0.20, "12mol_mist", 0.12, None, 1.0, 584.0, 0.0)
+    _add_sp(75.0, 200.0, "UO2F2", 0.20, "12mol_mist", 0.12, None, 1.0, 584.0, 0.80)
+    _add_sp(75.0, 200.0, "UO2F2", 0.20, "55wt_liquid_film_S15", ms55_f2_20, 1.75, 15.0, 560.0, 0.80)
+    _add_sp(75.0, 200.0, "UO2F2", 0.1975, "12mol_mist", 0.12, None, 1.0, 584.0, 0.80)
+    _add_sp(75.0, 200.0, "UO2F2", 0.1975, "55wt_liquid_film_S20", ms55_f2_1975, 1.75, 20.0, 560.0, 0.80)
 
     for idx, jb in enumerate(jobs):
         if jb["tag"] in done_sp:
@@ -1995,9 +2014,9 @@ def run_stage_spatial(data: dict[str, Any], out_json: Path, work_root: Path, thr
             temp_fiss_K=jb["temp_fiss_K"],
             slip_fissile_holdup=jb["slip"],
             photon_transport=jb["photon"],
-            particles=4000 if jb["photon"] else 2500,
-            batches=45 if jb["photon"] else 34,
-            inactive=9 if jb["photon"] else 7,
+            particles=3000 if jb["photon"] else 1800,
+            batches=36 if jb["photon"] else 26,
+            inactive=8 if jb["photon"] else 6,
             threads=threads,
         )
         res["tag"] = jb["tag"]
@@ -2039,7 +2058,12 @@ def run_stage_photon_and_thermo(
         for rkind, rthk, rtemp in ref_grid:
             for salt in ALLOWED_SALTS:
                 for rho in rho_grid:
-                    if salt == "UO2SO4" and rthk in (50.0, 60.0) and rho not in (0.002, 0.020, 0.055, 0.15, 1.30):
+                    if R_cm == 35.0 and rthk in (50.0, 60.0):
+                        if salt == "UO2F2" and rho not in (0.002, 0.020, 0.055, 0.15, 1.30):
+                            continue
+                        if salt == "UO2SO4" and rho not in (0.055, 1.30):
+                            continue
+                    if R_cm == 75.0 and salt == "UO2SO4" and rho not in (0.008, 0.055, 1.30):
                         continue
                     np_jobs.append(
                         {
@@ -2058,9 +2082,8 @@ def run_stage_photon_and_thermo(
                     )
 
     # Diagnostic comparisons:
-    # (1) 20 wt% HALEU vs 93.2 wt% HEU at rho in {0.020, 0.055, 0.15, 1.30} in R=35 cm, 30 cm BeO (600 K)
-    #     isolating the subcritical 1/k_eff neutron-leakage amplification on f_w!
-    for rho in (0.020, 0.055, 0.15, 1.30):
+    # (1) 20 wt% HALEU vs 93.2 wt% HEU at rho in {0.020, 0.055, 1.30} in R=35 cm, 30 cm BeO (600 K)
+    for rho in (0.020, 0.055, 1.30):
         np_jobs.append(
             {
                 "tag": f"np_diag_HALEU20_R35_BeO30_UO2F2_rho{rho:.4f}",
@@ -2076,7 +2099,7 @@ def run_stage_photon_and_thermo(
                 "inlet_ref": True,
             }
         )
-    # (2) Radial-only 300 K cross-verification against prior notes/04 & Astra's archived_wall_fractions (rho=0.075, 20%)
+    # (2) Radial-only 300 K cross-verification (with TTB electron treatment) against prior notes/04
     for rkind in ("BeO", "D2O"):
         np_jobs.append(
             {
@@ -2093,8 +2116,8 @@ def run_stage_photon_and_thermo(
                 "inlet_ref": False,
             }
         )
-    # (3) Hot BeO reflector temperature sensitivity on f_w (600 K vs 900 K vs 1200 K vs 1500 K vs 1600 K)
-    for rtemp in (900.0, 1200.0, 1500.0, 1600.0):
+    # (3) Hot BeO reflector temperature sensitivity on f_w (900 K, 1200 K, 1500 K) at R=75 cm, rho=0.055
+    for rtemp in (900.0, 1200.0, 1500.0):
         np_jobs.append(
             {
                 "tag": f"np_hotBeO_{rtemp:.0f}K_R75_BeO30_UO2F2_e0.932_rho0.0550",
@@ -2118,8 +2141,7 @@ def run_stage_photon_and_thermo(
             continue
         t0 = time.time()
         fmat, fmeta = make_fuel_material(jb["rho_g_cm3"], jb["salt"], jb["mol_salt"], jb["enrichment_wt"])
-        is_anchor = jb["rho_g_cm3"] in (0.020, 0.055) and jb["R_cm"] == 75.0 and jb["salt"] == "UO2F2"
-        # Also include 1 explicit TTB vs LED electron-treatment check on R=75, BeO30, rho=0.055!
+        is_anchor = jb["rho_g_cm3"] == 0.055 and jb["R_cm"] == 75.0 and jb["salt"] == "UO2F2" and jb["rtemp"] == 600.0
         res = eval_cavity_cylinder(
             work_root / f"np_{idx:03d}",
             fuel_mat=fmat,
@@ -2132,9 +2154,9 @@ def run_stage_photon_and_thermo(
             include_inlet_reflector=jb["inlet_ref"],
             photon_transport=True,
             electron_treatment="ttb" if jb["tag"].startswith("np_xcheck_") else "led",
-            particles=6000 if is_anchor else 2200,
-            batches=60 if is_anchor else 32,
-            inactive=12 if is_anchor else 7,
+            particles=4000 if is_anchor else 1800,
+            batches=48 if is_anchor else 26,
+            inactive=10 if is_anchor else 6,
             threads=threads,
         )
         rec = {

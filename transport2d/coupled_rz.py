@@ -485,9 +485,9 @@ def evaluate_coupled_rz_power(
                 p_rz,
                 T_rz,
                 x_rz,
-                particles=12000,
-                batches=70,
-                inactive=20,
+                particles=5000,
+                batches=50,
+                inactive=15,
                 threads=threads,
             )
             tot_J = float(np.sum(kfiss_J))
@@ -507,9 +507,9 @@ def evaluate_coupled_rz_power(
         p_rz,
         T_rz,
         x_rz,
-        particles=20000,
-        batches=140,
-        inactive=25,
+        particles=10000,
+        batches=95,
+        inactive=20,
         threads=threads,
     )
     if power_W > 0.0 and np.sum(kfiss_final_J) > 0.0:

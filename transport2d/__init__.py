@@ -12,13 +12,20 @@ from .density_sweep import (
     two_phase_salt_state,
 )
 from .frozen_field import run_frozen_2d_case, run_frozen_suite
+from .photon_and_stability import (
+    analyze_1d_stability_and_mechanism,
+    eval_photon_heating_partition,
+    run_photon_and_stability_suite,
+)
 
 __all__ = [
     "CoupledRZState",
     "RZMeshSpec",
+    "analyze_1d_stability_and_mechanism",
     "build_kunze_1972_model",
     "eval_cylinder_keff",
     "eval_infinite_medium",
+    "eval_photon_heating_partition",
     "evaluate_coupled_rz_power",
     "make_reflector_material",
     "make_salt_solution",
@@ -26,6 +33,7 @@ __all__ = [
     "run_cavity_benchmark_suite",
     "run_frozen_2d_case",
     "run_frozen_suite",
+    "run_photon_and_stability_suite",
     "run_static_sweep",
     "search_critical_rz_power",
     "two_phase_salt_state",

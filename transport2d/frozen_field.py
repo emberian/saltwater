@@ -76,9 +76,9 @@ def run_frozen_2d_case(
     include_b4c_inlet: bool = False,
     two_phase_slip_zivi: bool = False,
     n_radial_rings: int = 15,
-    particles: int = 30000,
-    batches: int = 180,
-    inactive: int = 30,
+    particles: int = 12000,
+    batches: int = 110,
+    inactive: int = 25,
     threads: int = 20,
 ) -> dict:
     """Build and run 2D axisymmetric continuous-energy OpenMC on a 100-zone axial profile."""

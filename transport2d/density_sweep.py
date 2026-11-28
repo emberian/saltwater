@@ -309,9 +309,9 @@ def _run_model(work_dir: Path, model: openmc.Model, threads: int = 20) -> openmc
 def eval_infinite_medium(
     work_dir: Path,
     mat: openmc.Material,
-    particles: int = 20000,
-    batches: int = 160,
-    inactive: int = 30,
+    particles: int = 8000,
+    batches: int = 100,
+    inactive: int = 20,
     threads: int = 20,
 ) -> dict:
     """Compute k_inf, 1-group constants, and 2-group thermal (<0.625 eV) fission split."""
@@ -402,9 +402,9 @@ def eval_cylinder_keff(
     reflector_kind: str | None = None,
     reflector_thick_cm: float = 30.0,
     reflector_temp_K: float = 300.0,
-    particles: int = 20000,
-    batches: int = 160,
-    inactive: int = 30,
+    particles: int = 8000,
+    batches: int = 100,
+    inactive: int = 20,
     threads: int = 20,
 ) -> dict:
     """Compute continuous-energy k_eff of a bare or radially reflected finite cylinder."""

@@ -1,0 +1,117 @@
+{
+  "quantity": "isobaric pure-water feed enthalpy reference",
+  "fluid": "HEOS::Water",
+  "coolprop_version": "8.0.0",
+  "reference_temperature_K": 293.6,
+  "isobars": [
+    {
+      "pressure_bar": 100,
+      "feed_states": [
+        {
+          "feed_temperature_K": 293.6,
+          "preheat_MJ_kg_water": 0.0,
+          "subcooling_MJ_kg_water": 1.3129138374907006
+        },
+        {
+          "feed_temperature_K": 373.15,
+          "preheat_MJ_kg_water": 0.33146613094983307,
+          "subcooling_MJ_kg_water": 0.9814477065408675
+        },
+        {
+          "feed_temperature_K": 450.0,
+          "preheat_MJ_kg_water": 0.6587896791230162,
+          "subcooling_MJ_kg_water": 0.6541241583676843
+        },
+        {
+          "feed_temperature_K": 520.0,
+          "preheat_MJ_kg_water": 0.97559905439147,
+          "subcooling_MJ_kg_water": 0.3373147830992306
+        },
+        {
+          "feed_temperature_K": 555.0,
+          "preheat_MJ_kg_water": 1.1495249755130335,
+          "subcooling_MJ_kg_water": 0.16338886197766708
+        },
+        {
+          "feed_temperature_K": 559.0,
+          "preheat_MJ_kg_water": 1.1706049519343418,
+          "subcooling_MJ_kg_water": 0.14230888555635884
+        },
+        {
+          "feed_temperature_K": 575.0,
+          "preheat_MJ_kg_water": 1.258749904962488,
+          "subcooling_MJ_kg_water": 0.054163932528212666
+        },
+        {
+          "feed_temperature_K": 582.0,
+          "preheat_MJ_kg_water": 1.2998775364954311,
+          "subcooling_MJ_kg_water": 0.013036300995269557
+        }
+      ],
+      "saturation_temperature_K": 584.147146966515
+    },
+    {
+      "pressure_bar": 200,
+      "feed_states": [
+        {
+          "feed_temperature_K": 293.6,
+          "preheat_MJ_kg_water": 0.0,
+          "subcooling_MJ_kg_water": 1.7227905117862168
+        },
+        {
+          "feed_temperature_K": 373.15,
+          "preheat_MJ_kg_water": 0.32974544199350314,
+          "subcooling_MJ_kg_water": 1.3930450697927137
+        },
+        {
+          "feed_temperature_K": 450.0,
+          "preheat_MJ_kg_water": 0.6549778395729902,
+          "subcooling_MJ_kg_water": 1.0678126722132264
+        },
+        {
+          "feed_temperature_K": 520.0,
+          "preheat_MJ_kg_water": 0.9675205418240795,
+          "subcooling_MJ_kg_water": 0.7552699699621372
+        },
+        {
+          "feed_temperature_K": 559.0,
+          "preheat_MJ_kg_water": 1.1565241915004731,
+          "subcooling_MJ_kg_water": 0.5662663202857435
+        },
+        {
+          "feed_temperature_K": 575.0,
+          "preheat_MJ_kg_water": 1.2398180237522978,
+          "subcooling_MJ_kg_water": 0.4829724880339191
+        },
+        {
+          "feed_temperature_K": 582.0,
+          "preheat_MJ_kg_water": 1.2778396622043147,
+          "subcooling_MJ_kg_water": 0.4449508495819021
+        },
+        {
+          "feed_temperature_K": 630.0,
+          "preheat_MJ_kg_water": 1.6023054672991337,
+          "subcooling_MJ_kg_water": 0.1204850444870831
+        }
+      ],
+      "saturation_temperature_K": 638.8992555573363
+    },
+    {
+      "pressure_bar": 300,
+      "feed_states": [
+        {
+          "feed_temperature_K": 293.6,
+          "preheat_MJ_kg_water": 0.0,
+          "subcooling_MJ_kg_water": null
+        },
+        {
+          "feed_temperature_K": 580.0,
+          "preheat_MJ_kg_water": 1.2504114413604455,
+          "subcooling_MJ_kg_water": null
+        }
+      ],
+      "cp_peak_temperature_K": 675.063936371637,
+      "temperature_at_322_kg_m3_K": 675.8080360758805
+    }
+  ]
+}

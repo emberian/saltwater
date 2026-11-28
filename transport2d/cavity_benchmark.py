@@ -135,9 +135,9 @@ KUNZE_CONFIGS = {
 def build_kunze_1972_model(
     config_id: int,
     custom_core_material: openmc.Material | None = None,
-    particles: int = 30000,
-    batches: int = 180,
-    inactive: int = 40,
+    particles: int = 10000,
+    batches: int = 110,
+    inactive: int = 25,
 ) -> openmc.Model:
     """Build the clean spherical benchmark model of Kunze et al. (1972), Tables I and II."""
     cfg = KUNZE_CONFIGS[config_id]

@@ -239,11 +239,11 @@ def analyze_1d_stability_and_mechanism() -> dict:
     else:
         ddp_du0_bar_s_m = float((dp_arr[-1] - dp_arr[0]) / (u_arr[-1] - u_arr[0]))
 
-    # 4. Choked flashing-nozzle throat mass-flux vs exit enthalpy at p_entry = 100 bar:
+    # 4. Choked flashing-nozzle throat mass-flux vs exit enthalpy at p_entry = 100 bar (wet-steam exit range):
     noz_base = solve_hem_nozzle(base_st, A_core_m2=base_spec.area_m2, sound_speed_mode="hem_landau")
     A_throat_fixed = noz_base.throat.A_m2
     nozzle_choking_sweep = []
-    for p_scale in [0.7, 0.85, 1.0, 1.15, 1.3]:
+    for p_scale in [0.82, 0.90, 1.0, 1.12, 1.25]:
         st_s = solve_coupled_core(base_spec, ndata, power_W=P_star * p_scale)
         nz_s = solve_hem_nozzle(st_s, A_core_m2=base_spec.area_m2, sound_speed_mode="hem_landau")
         # Mass flow rate that a FIXED throat area A_throat_fixed can pass at this exit state:

@@ -1,0 +1,1356 @@
+{
+  "coolprop_version": "8.0.0",
+  "water_inlet_K": 293.0,
+  "water_enthalpy": [
+    {
+      "pressure_bar": 100,
+      "saturation_K": 584.147146966515,
+      "outlets": [
+        {
+          "outlet_K": 300,
+          "iapws95_dh_MJ_kg": 0.029076723048034603,
+          "if97_dh_MJ_kg": 0.0290820172382287,
+          "iapws95_extrapolated": false,
+          "adopted_dh_MJ_kg": 0.029076723048034603
+        },
+        {
+          "outlet_K": 450,
+          "iapws95_dh_MJ_kg": 0.6612822175007348,
+          "if97_dh_MJ_kg": 0.6614099918441642,
+          "iapws95_extrapolated": false,
+          "adopted_dh_MJ_kg": 0.6612822175007348
+        },
+        {
+          "outlet_K": 500,
+          "iapws95_dh_MJ_kg": 0.884523965275571,
+          "if97_dh_MJ_kg": 0.884550716773154,
+          "iapws95_extrapolated": false,
+          "adopted_dh_MJ_kg": 0.884523965275571
+        },
+        {
+          "outlet_K": 559,
+          "iapws95_dh_MJ_kg": 1.1730974903120603,
+          "if97_dh_MJ_kg": 1.172864942713116,
+          "iapws95_extrapolated": false,
+          "adopted_dh_MJ_kg": 1.1730974903120603
+        },
+        {
+          "outlet_K": 590,
+          "iapws95_dh_MJ_kg": 2.6714397445130533,
+          "if97_dh_MJ_kg": 2.6713294453454277,
+          "iapws95_extrapolated": false,
+          "adopted_dh_MJ_kg": 2.6714397445130533
+        },
+        {
+          "outlet_K": 620,
+          "iapws95_dh_MJ_kg": 2.8185657972633744,
+          "if97_dh_MJ_kg": 2.8184932254029165,
+          "iapws95_extrapolated": false,
+          "adopted_dh_MJ_kg": 2.8185657972633744
+        },
+        {
+          "outlet_K": 900,
+          "iapws95_dh_MJ_kg": 3.598916359876831,
+          "if97_dh_MJ_kg": 3.5990608655964147,
+          "iapws95_extrapolated": false,
+          "adopted_dh_MJ_kg": 3.598916359876831
+        },
+        {
+          "outlet_K": 1200,
+          "iapws95_dh_MJ_kg": 4.336495249947584,
+          "if97_dh_MJ_kg": 4.3364503881373055,
+          "iapws95_extrapolated": false,
+          "adopted_dh_MJ_kg": 4.336495249947584
+        },
+        {
+          "outlet_K": 1500,
+          "iapws95_dh_MJ_kg": 5.110087986806098,
+          "if97_dh_MJ_kg": 5.109969447597981,
+          "iapws95_extrapolated": true,
+          "adopted_dh_MJ_kg": 5.109969447597981
+        }
+      ]
+    },
+    {
+      "pressure_bar": 200,
+      "saturation_K": 638.8992555573363,
+      "outlets": [
+        {
+          "outlet_K": 300,
+          "iapws95_dh_MJ_kg": 0.02889060092053798,
+          "if97_dh_MJ_kg": 0.028896801135068557,
+          "iapws95_extrapolated": false,
+          "adopted_dh_MJ_kg": 0.02889060092053798
+        },
+        {
+          "outlet_K": 450,
+          "iapws95_dh_MJ_kg": 0.6574537047481374,
+          "if97_dh_MJ_kg": 0.6575839850042062,
+          "iapws95_extrapolated": false,
+          "adopted_dh_MJ_kg": 0.6574537047481374
+        },
+        {
+          "outlet_K": 500,
+          "iapws95_dh_MJ_kg": 0.8781186944331599,
+          "if97_dh_MJ_kg": 0.8781444142703966,
+          "iapws95_extrapolated": false,
+          "adopted_dh_MJ_kg": 0.8781186944331599
+        },
+        {
+          "outlet_K": 559,
+          "iapws95_dh_MJ_kg": 1.1590000566756207,
+          "if97_dh_MJ_kg": 1.158771926865899,
+          "iapws95_extrapolated": false,
+          "adopted_dh_MJ_kg": 1.1590000566756207
+        },
+        {
+          "outlet_K": 590,
+          "iapws95_dh_MJ_kg": 1.325295367124721,
+          "if97_dh_MJ_kg": 1.3250947534315796,
+          "iapws95_extrapolated": false,
+          "adopted_dh_MJ_kg": 1.325295367124721
+        },
+        {
+          "outlet_K": 620,
+          "iapws95_dh_MJ_kg": 1.519288552454255,
+          "if97_dh_MJ_kg": 1.5192416891119496,
+          "iapws95_extrapolated": false,
+          "adopted_dh_MJ_kg": 1.519288552454255
+        },
+        {
+          "outlet_K": 900,
+          "iapws95_dh_MJ_kg": 3.510838943930363,
+          "if97_dh_MJ_kg": 3.51110949840255,
+          "iapws95_extrapolated": false,
+          "adopted_dh_MJ_kg": 3.510838943930363
+        },
+        {
+          "outlet_K": 1200,
+          "iapws95_dh_MJ_kg": 4.292829859188231,
+          "if97_dh_MJ_kg": 4.292765307383278,
+          "iapws95_extrapolated": false,
+          "adopted_dh_MJ_kg": 4.292829859188231
+        },
+        {
+          "outlet_K": 1500,
+          "iapws95_dh_MJ_kg": 5.082946249668203,
+          "if97_dh_MJ_kg": 5.082846006545737,
+          "iapws95_extrapolated": true,
+          "adopted_dh_MJ_kg": 5.082846006545737
+        }
+      ]
+    },
+    {
+      "pressure_bar": 300,
+      "saturation_K": null,
+      "outlets": [
+        {
+          "outlet_K": 300,
+          "iapws95_dh_MJ_kg": 0.02871796585693871,
+          "if97_dh_MJ_kg": 0.02872506777009177,
+          "iapws95_extrapolated": false,
+          "adopted_dh_MJ_kg": 0.02871796585693871
+        },
+        {
+          "outlet_K": 450,
+          "iapws95_dh_MJ_kg": 0.6538796636424622,
+          "if97_dh_MJ_kg": 0.6540122800398446,
+          "iapws95_extrapolated": false,
+          "adopted_dh_MJ_kg": 0.6538796636424622
+        },
+        {
+          "outlet_K": 500,
+          "iapws95_dh_MJ_kg": 0.8722752516862825,
+          "if97_dh_MJ_kg": 0.87230064018401,
+          "iapws95_extrapolated": false,
+          "adopted_dh_MJ_kg": 0.8722752516862825
+        },
+        {
+          "outlet_K": 559,
+          "iapws95_dh_MJ_kg": 1.1471320664573657,
+          "if97_dh_MJ_kg": 1.1469051969422441,
+          "iapws95_extrapolated": false,
+          "adopted_dh_MJ_kg": 1.1471320664573657
+        },
+        {
+          "outlet_K": 590,
+          "iapws95_dh_MJ_kg": 1.305549597635259,
+          "if97_dh_MJ_kg": 1.3053618284494997,
+          "iapws95_extrapolated": false,
+          "adopted_dh_MJ_kg": 1.305549597635259
+        },
+        {
+          "outlet_K": 620,
+          "iapws95_dh_MJ_kg": 1.4777736247269027,
+          "if97_dh_MJ_kg": 1.4777335635858362,
+          "iapws95_extrapolated": false,
+          "adopted_dh_MJ_kg": 1.4777736247269027
+        },
+        {
+          "outlet_K": 900,
+          "iapws95_dh_MJ_kg": 3.4188609937684578,
+          "if97_dh_MJ_kg": 3.419064691421214,
+          "iapws95_extrapolated": false,
+          "adopted_dh_MJ_kg": 3.4188609937684578
+        },
+        {
+          "outlet_K": 1200,
+          "iapws95_dh_MJ_kg": 4.249337195614364,
+          "if97_dh_MJ_kg": 4.2492895785561,
+          "iapws95_extrapolated": false,
+          "adopted_dh_MJ_kg": 4.249337195614364
+        },
+        {
+          "outlet_K": 1500,
+          "iapws95_dh_MJ_kg": 5.056136202497774,
+          "if97_dh_MJ_kg": 5.056075171301449,
+          "iapws95_extrapolated": true,
+          "adopted_dh_MJ_kg": 5.056075171301449
+        }
+      ]
+    }
+  ],
+  "wave1_UO2F2_at_0.075_g_cm3_and_300_K_reflector": [
+    {
+      "reflector": "BeO",
+      "wall_share_of_deposited": 0.07168698574570691,
+      "wall_share_se_upper_linearized": 0.0002006040200685445,
+      "wall_over_kappa_fission": 0.07143911677861824,
+      "wall_over_kappa_se_upper_linearized": 0.00021690942387986452
+    },
+    {
+      "reflector": "D2O",
+      "wall_share_of_deposited": 0.056554650243564056,
+      "wall_share_se_upper_linearized": 0.00015823163702409376,
+      "wall_over_kappa_fission": 0.05534441968347932,
+      "wall_over_kappa_se_upper_linearized": 0.00016528564358297743
+    }
+  ],
+  "assumed_hot_wall_share_of_deposited": 0.07,
+  "pure_water_limits": [
+    {
+      "pressure_bar": 100,
+      "outlet_K": 300,
+      "heat_fraction_source": "BeO Wave-1",
+      "alpha_cool": 1,
+      "f_wall_deposited": 0.07168698574570691,
+      "deposited_limit_MJ_kg": 0.4056067185078417,
+      "heat_to_exhaust_limit_MJ_kg": 0.4056067185078417,
+      "added_heat_ideal_Isp_s": 91.84317574198523
+    },
+    {
+      "pressure_bar": 100,
+      "outlet_K": 300,
+      "heat_fraction_source": "D2O Wave-1",
+      "alpha_cool": 1,
+      "f_wall_deposited": 0.056554650243564056,
+      "deposited_limit_MJ_kg": 0.5141349636645228,
+      "heat_to_exhaust_limit_MJ_kg": 0.5141349636645228,
+      "added_heat_ideal_Isp_s": 103.40294113309282
+    },
+    {
+      "pressure_bar": 100,
+      "outlet_K": 450,
+      "heat_fraction_source": "assumed",
+      "alpha_cool": 0,
+      "f_wall_deposited": 0.07,
+      "deposited_limit_MJ_kg": 0.0,
+      "heat_to_exhaust_limit_MJ_kg": 0.0,
+      "added_heat_ideal_Isp_s": 0.0
+    },
+    {
+      "pressure_bar": 100,
+      "outlet_K": 450,
+      "heat_fraction_source": "assumed",
+      "alpha_cool": 0.5,
+      "f_wall_deposited": 0.07,
+      "deposited_limit_MJ_kg": 4.723444410719534,
+      "heat_to_exhaust_limit_MJ_kg": 4.723444410719534,
+      "added_heat_ideal_Isp_s": 313.4178496123071
+    },
+    {
+      "pressure_bar": 100,
+      "outlet_K": 450,
+      "heat_fraction_source": "assumed",
+      "alpha_cool": 0.8,
+      "f_wall_deposited": 0.07,
+      "deposited_limit_MJ_kg": 7.557511057151253,
+      "heat_to_exhaust_limit_MJ_kg": 7.557511057151253,
+      "added_heat_ideal_Isp_s": 396.44570565080465
+    },
+    {
+      "pressure_bar": 100,
+      "outlet_K": 450,
+      "heat_fraction_source": "assumed",
+      "alpha_cool": 0.9,
+      "f_wall_deposited": 0.07,
+      "deposited_limit_MJ_kg": 8.50219993929516,
+      "heat_to_exhaust_limit_MJ_kg": 8.50219993929516,
+      "added_heat_ideal_Isp_s": 420.494170256955
+    },
+    {
+      "pressure_bar": 100,
+      "outlet_K": 450,
+      "heat_fraction_source": "assumed",
+      "alpha_cool": 1,
+      "f_wall_deposited": 0.07,
+      "deposited_limit_MJ_kg": 9.446888821439067,
+      "heat_to_exhaust_limit_MJ_kg": 9.446888821439067,
+      "added_heat_ideal_Isp_s": 443.23977361153584
+    },
+    {
+      "pressure_bar": 100,
+      "outlet_K": 500,
+      "heat_fraction_source": "assumed",
+      "alpha_cool": 0,
+      "f_wall_deposited": 0.07,
+      "deposited_limit_MJ_kg": 0.0,
+      "heat_to_exhaust_limit_MJ_kg": 0.0,
+      "added_heat_ideal_Isp_s": 0.0
+    },
+    {
+      "pressure_bar": 100,
+      "outlet_K": 500,
+      "heat_fraction_source": "assumed",
+      "alpha_cool": 0.5,
+      "f_wall_deposited": 0.07,
+      "deposited_limit_MJ_kg": 6.318028323396935,
+      "heat_to_exhaust_limit_MJ_kg": 6.318028323396935,
+      "added_heat_ideal_Isp_s": 362.48088249232666
+    },
+    {
+      "pressure_bar": 100,
+      "outlet_K": 500,
+      "heat_fraction_source": "assumed",
+      "alpha_cool": 0.8,
+      "f_wall_deposited": 0.07,
+      "deposited_limit_MJ_kg": 10.108845317435096,
+      "heat_to_exhaust_limit_MJ_kg": 10.108845317435096,
+      "added_heat_ideal_Isp_s": 458.5060787774416
+    },
+    {
+      "pressure_bar": 100,
+      "outlet_K": 500,
+      "heat_fraction_source": "assumed",
+      "alpha_cool": 0.9,
+      "f_wall_deposited": 0.07,
+      "deposited_limit_MJ_kg": 11.372450982114483,
+      "heat_to_exhaust_limit_MJ_kg": 11.372450982114483,
+      "added_heat_ideal_Isp_s": 486.31913627817346
+    },
+    {
+      "pressure_bar": 100,
+      "outlet_K": 500,
+      "heat_fraction_source": "assumed",
+      "alpha_cool": 1,
+      "f_wall_deposited": 0.07,
+      "deposited_limit_MJ_kg": 12.63605664679387,
+      "heat_to_exhaust_limit_MJ_kg": 12.63605664679387,
+      "added_heat_ideal_Isp_s": 512.6253801216166
+    },
+    {
+      "pressure_bar": 100,
+      "outlet_K": 900,
+      "heat_fraction_source": "assumed",
+      "alpha_cool": 0,
+      "f_wall_deposited": 0.07,
+      "deposited_limit_MJ_kg": 0.0,
+      "heat_to_exhaust_limit_MJ_kg": 0.0,
+      "added_heat_ideal_Isp_s": 0.0
+    },
+    {
+      "pressure_bar": 100,
+      "outlet_K": 900,
+      "heat_fraction_source": "assumed",
+      "alpha_cool": 0.5,
+      "f_wall_deposited": 0.07,
+      "deposited_limit_MJ_kg": 25.706545427691648,
+      "heat_to_exhaust_limit_MJ_kg": 25.706545427691648,
+      "added_heat_ideal_Isp_s": 731.1663252357919
+    },
+    {
+      "pressure_bar": 100,
+      "outlet_K": 900,
+      "heat_fraction_source": "assumed",
+      "alpha_cool": 0.8,
+      "f_wall_deposited": 0.07,
+      "deposited_limit_MJ_kg": 41.13047268430664,
+      "heat_to_exhaust_limit_MJ_kg": 41.13047268430664,
+      "added_heat_ideal_Isp_s": 924.860374464221
+    },
+    {
+      "pressure_bar": 100,
+      "outlet_K": 900,
+      "heat_fraction_source": "assumed",
+      "alpha_cool": 0.9,
+      "f_wall_deposited": 0.07,
+      "deposited_limit_MJ_kg": 46.271781769844964,
+      "heat_to_exhaust_limit_MJ_kg": 46.271781769844964,
+      "added_heat_ideal_Isp_s": 980.9625636515702
+    },
+    {
+      "pressure_bar": 100,
+      "outlet_K": 900,
+      "heat_fraction_source": "assumed",
+      "alpha_cool": 1,
+      "f_wall_deposited": 0.07,
+      "deposited_limit_MJ_kg": 51.413090855383295,
+      "heat_to_exhaust_limit_MJ_kg": 51.413090855383295,
+      "added_heat_ideal_Isp_s": 1034.025333498954
+    },
+    {
+      "pressure_bar": 100,
+      "outlet_K": 1200,
+      "heat_fraction_source": "assumed",
+      "alpha_cool": 0,
+      "f_wall_deposited": 0.07,
+      "deposited_limit_MJ_kg": 0.0,
+      "heat_to_exhaust_limit_MJ_kg": 0.0,
+      "added_heat_ideal_Isp_s": 0.0
+    },
+    {
+      "pressure_bar": 100,
+      "outlet_K": 1200,
+      "heat_fraction_source": "assumed",
+      "alpha_cool": 0.5,
+      "f_wall_deposited": 0.07,
+      "deposited_limit_MJ_kg": 30.974966071054165,
+      "heat_to_exhaust_limit_MJ_kg": 30.974966071054165,
+      "added_heat_ideal_Isp_s": 802.6010839314955
+    },
+    {
+      "pressure_bar": 100,
+      "outlet_K": 1200,
+      "heat_fraction_source": "assumed",
+      "alpha_cool": 0.8,
+      "f_wall_deposited": 0.07,
+      "deposited_limit_MJ_kg": 49.559945713686666,
+      "heat_to_exhaust_limit_MJ_kg": 49.559945713686666,
+      "added_heat_ideal_Isp_s": 1015.2189910973981
+    },
+    {
+      "pressure_bar": 100,
+      "outlet_K": 1200,
+      "heat_fraction_source": "assumed",
+      "alpha_cool": 0.9,
+      "f_wall_deposited": 0.07,
+      "deposited_limit_MJ_kg": 55.7549389278975,
+      "heat_to_exhaust_limit_MJ_kg": 55.7549389278975,
+      "added_heat_ideal_Isp_s": 1076.802349491503
+    },
+    {
+      "pressure_bar": 100,
+      "outlet_K": 1200,
+      "heat_fraction_source": "assumed",
+      "alpha_cool": 1,
+      "f_wall_deposited": 0.07,
+      "deposited_limit_MJ_kg": 61.94993214210833,
+      "heat_to_exhaust_limit_MJ_kg": 61.94993214210833,
+      "added_heat_ideal_Isp_s": 1135.0493380712678
+    },
+    {
+      "pressure_bar": 100,
+      "outlet_K": 1500,
+      "heat_fraction_source": "assumed",
+      "alpha_cool": 0,
+      "f_wall_deposited": 0.07,
+      "deposited_limit_MJ_kg": 0.0,
+      "heat_to_exhaust_limit_MJ_kg": 0.0,
+      "added_heat_ideal_Isp_s": 0.0
+    },
+    {
+      "pressure_bar": 100,
+      "outlet_K": 1500,
+      "heat_fraction_source": "assumed",
+      "alpha_cool": 0.5,
+      "f_wall_deposited": 0.07,
+      "deposited_limit_MJ_kg": 36.49978176855701,
+      "heat_to_exhaust_limit_MJ_kg": 36.49978176855701,
+      "added_heat_ideal_Isp_s": 871.2433097154391
+    },
+    {
+      "pressure_bar": 100,
+      "outlet_K": 1500,
+      "heat_fraction_source": "assumed",
+      "alpha_cool": 0.8,
+      "f_wall_deposited": 0.07,
+      "deposited_limit_MJ_kg": 58.39965082969122,
+      "heat_to_exhaust_limit_MJ_kg": 58.39965082969122,
+      "added_heat_ideal_Isp_s": 1102.0453019537174
+    },
+    {
+      "pressure_bar": 100,
+      "outlet_K": 1500,
+      "heat_fraction_source": "assumed",
+      "alpha_cool": 0.9,
+      "f_wall_deposited": 0.07,
+      "deposited_limit_MJ_kg": 65.69960718340262,
+      "heat_to_exhaust_limit_MJ_kg": 65.69960718340262,
+      "added_heat_ideal_Isp_s": 1168.895559279375
+    },
+    {
+      "pressure_bar": 100,
+      "outlet_K": 1500,
+      "heat_fraction_source": "assumed",
+      "alpha_cool": 1,
+      "f_wall_deposited": 0.07,
+      "deposited_limit_MJ_kg": 72.99956353711401,
+      "heat_to_exhaust_limit_MJ_kg": 72.99956353711401,
+      "added_heat_ideal_Isp_s": 1232.1241047263968
+    },
+    {
+      "pressure_bar": 200,
+      "outlet_K": 300,
+      "heat_fraction_source": "BeO Wave-1",
+      "alpha_cool": 1,
+      "f_wall_deposited": 0.07168698574570691,
+      "deposited_limit_MJ_kg": 0.40301040167905433,
+      "heat_to_exhaust_limit_MJ_kg": 0.40301040167905433,
+      "added_heat_ideal_Isp_s": 91.54875655681813
+    },
+    {
+      "pressure_bar": 200,
+      "outlet_K": 300,
+      "heat_fraction_source": "D2O Wave-1",
+      "alpha_cool": 1,
+      "f_wall_deposited": 0.056554650243564056,
+      "deposited_limit_MJ_kg": 0.51084394998669,
+      "heat_to_exhaust_limit_MJ_kg": 0.51084394998669,
+      "added_heat_ideal_Isp_s": 103.07146512057108
+    },
+    {
+      "pressure_bar": 200,
+      "outlet_K": 450,
+      "heat_fraction_source": "assumed",
+      "alpha_cool": 0,
+      "f_wall_deposited": 0.07,
+      "deposited_limit_MJ_kg": 0.0,
+      "heat_to_exhaust_limit_MJ_kg": 0.0,
+      "added_heat_ideal_Isp_s": 0.0
+    },
+    {
+      "pressure_bar": 200,
+      "outlet_K": 450,
+      "heat_fraction_source": "assumed",
+      "alpha_cool": 0.5,
+      "f_wall_deposited": 0.07,
+      "deposited_limit_MJ_kg": 4.696097891058123,
+      "heat_to_exhaust_limit_MJ_kg": 4.696097891058123,
+      "added_heat_ideal_Isp_s": 312.5092617226026
+    },
+    {
+      "pressure_bar": 200,
+      "outlet_K": 450,
+      "heat_fraction_source": "assumed",
+      "alpha_cool": 0.8,
+      "f_wall_deposited": 0.07,
+      "deposited_limit_MJ_kg": 7.513756625692999,
+      "heat_to_exhaust_limit_MJ_kg": 7.513756625692999,
+      "added_heat_ideal_Isp_s": 395.2964227764398
+    },
+    {
+      "pressure_bar": 200,
+      "outlet_K": 450,
+      "heat_fraction_source": "assumed",
+      "alpha_cool": 0.9,
+      "f_wall_deposited": 0.07,
+      "deposited_limit_MJ_kg": 8.452976203904623,
+      "heat_to_exhaust_limit_MJ_kg": 8.452976203904623,
+      "added_heat_ideal_Isp_s": 419.27517168600747
+    },
+    {
+      "pressure_bar": 200,
+      "outlet_K": 450,
+      "heat_fraction_source": "assumed",
+      "alpha_cool": 1,
+      "f_wall_deposited": 0.07,
+      "deposited_limit_MJ_kg": 9.392195782116247,
+      "heat_to_exhaust_limit_MJ_kg": 9.392195782116247,
+      "added_heat_ideal_Isp_s": 441.9548362953077
+    },
+    {
+      "pressure_bar": 200,
+      "outlet_K": 500,
+      "heat_fraction_source": "assumed",
+      "alpha_cool": 0,
+      "f_wall_deposited": 0.07,
+      "deposited_limit_MJ_kg": 0.0,
+      "heat_to_exhaust_limit_MJ_kg": 0.0,
+      "added_heat_ideal_Isp_s": 0.0
+    },
+    {
+      "pressure_bar": 200,
+      "outlet_K": 500,
+      "heat_fraction_source": "assumed",
+      "alpha_cool": 0.5,
+      "f_wall_deposited": 0.07,
+      "deposited_limit_MJ_kg": 6.272276388808285,
+      "heat_to_exhaust_limit_MJ_kg": 6.272276388808285,
+      "added_heat_ideal_Isp_s": 361.16604710722413
+    },
+    {
+      "pressure_bar": 200,
+      "outlet_K": 500,
+      "heat_fraction_source": "assumed",
+      "alpha_cool": 0.8,
+      "f_wall_deposited": 0.07,
+      "deposited_limit_MJ_kg": 10.035642222093255,
+      "heat_to_exhaust_limit_MJ_kg": 10.035642222093255,
+      "added_heat_ideal_Isp_s": 456.84292895139816
+    },
+    {
+      "pressure_bar": 200,
+      "outlet_K": 500,
+      "heat_fraction_source": "assumed",
+      "alpha_cool": 0.9,
+      "f_wall_deposited": 0.07,
+      "deposited_limit_MJ_kg": 11.290097499854912,
+      "heat_to_exhaust_limit_MJ_kg": 11.290097499854912,
+      "added_heat_ideal_Isp_s": 484.55509949798665
+    },
+    {
+      "pressure_bar": 200,
+      "outlet_K": 500,
+      "heat_fraction_source": "assumed",
+      "alpha_cool": 1,
+      "f_wall_deposited": 0.07,
+      "deposited_limit_MJ_kg": 12.54455277761657,
+      "heat_to_exhaust_limit_MJ_kg": 12.54455277761657,
+      "added_heat_ideal_Isp_s": 510.7659220877165
+    },
+    {
+      "pressure_bar": 200,
+      "outlet_K": 900,
+      "heat_fraction_source": "assumed",
+      "alpha_cool": 0,
+      "f_wall_deposited": 0.07,
+      "deposited_limit_MJ_kg": 0.0,
+      "heat_to_exhaust_limit_MJ_kg": 0.0,
+      "added_heat_ideal_Isp_s": 0.0
+    },
+    {
+      "pressure_bar": 200,
+      "outlet_K": 900,
+      "heat_fraction_source": "assumed",
+      "alpha_cool": 0.5,
+      "f_wall_deposited": 0.07,
+      "deposited_limit_MJ_kg": 25.077421028074017,
+      "heat_to_exhaust_limit_MJ_kg": 25.077421028074017,
+      "added_heat_ideal_Isp_s": 722.1638719582306
+    },
+    {
+      "pressure_bar": 200,
+      "outlet_K": 900,
+      "heat_fraction_source": "assumed",
+      "alpha_cool": 0.8,
+      "f_wall_deposited": 0.07,
+      "deposited_limit_MJ_kg": 40.12387364491843,
+      "heat_to_exhaust_limit_MJ_kg": 40.12387364491843,
+      "added_heat_ideal_Isp_s": 913.4730717096842
+    },
+    {
+      "pressure_bar": 200,
+      "outlet_K": 900,
+      "heat_fraction_source": "assumed",
+      "alpha_cool": 0.9,
+      "f_wall_deposited": 0.07,
+      "deposited_limit_MJ_kg": 45.13935785053324,
+      "heat_to_exhaust_limit_MJ_kg": 45.13935785053324,
+      "added_heat_ideal_Isp_s": 968.8845051558347
+    },
+    {
+      "pressure_bar": 200,
+      "outlet_K": 900,
+      "heat_fraction_source": "assumed",
+      "alpha_cool": 1,
+      "f_wall_deposited": 0.07,
+      "deposited_limit_MJ_kg": 50.154842056148034,
+      "heat_to_exhaust_limit_MJ_kg": 50.154842056148034,
+      "added_heat_ideal_Isp_s": 1021.2939419791969
+    },
+    {
+      "pressure_bar": 200,
+      "outlet_K": 1200,
+      "heat_fraction_source": "assumed",
+      "alpha_cool": 0,
+      "f_wall_deposited": 0.07,
+      "deposited_limit_MJ_kg": 0.0,
+      "heat_to_exhaust_limit_MJ_kg": 0.0,
+      "added_heat_ideal_Isp_s": 0.0
+    },
+    {
+      "pressure_bar": 200,
+      "outlet_K": 1200,
+      "heat_fraction_source": "assumed",
+      "alpha_cool": 0.5,
+      "f_wall_deposited": 0.07,
+      "deposited_limit_MJ_kg": 30.663070422773075,
+      "heat_to_exhaust_limit_MJ_kg": 30.663070422773075,
+      "added_heat_ideal_Isp_s": 798.5500523218608
+    },
+    {
+      "pressure_bar": 200,
+      "outlet_K": 1200,
+      "heat_fraction_source": "assumed",
+      "alpha_cool": 0.8,
+      "f_wall_deposited": 0.07,
+      "deposited_limit_MJ_kg": 49.06091267643693,
+      "heat_to_exhaust_limit_MJ_kg": 49.06091267643693,
+      "added_heat_ideal_Isp_s": 1010.0947963934844
+    },
+    {
+      "pressure_bar": 200,
+      "outlet_K": 1200,
+      "heat_fraction_source": "assumed",
+      "alpha_cool": 0.9,
+      "f_wall_deposited": 0.07,
+      "deposited_limit_MJ_kg": 55.19352676099154,
+      "heat_to_exhaust_limit_MJ_kg": 55.19352676099154,
+      "added_heat_ideal_Isp_s": 1071.3673202566167
+    },
+    {
+      "pressure_bar": 200,
+      "outlet_K": 1200,
+      "heat_fraction_source": "assumed",
+      "alpha_cool": 1,
+      "f_wall_deposited": 0.07,
+      "deposited_limit_MJ_kg": 61.32614084554615,
+      "heat_to_exhaust_limit_MJ_kg": 61.32614084554615,
+      "added_heat_ideal_Isp_s": 1129.32031422732
+    },
+    {
+      "pressure_bar": 200,
+      "outlet_K": 1500,
+      "heat_fraction_source": "assumed",
+      "alpha_cool": 0,
+      "f_wall_deposited": 0.07,
+      "deposited_limit_MJ_kg": 0.0,
+      "heat_to_exhaust_limit_MJ_kg": 0.0,
+      "added_heat_ideal_Isp_s": 0.0
+    },
+    {
+      "pressure_bar": 200,
+      "outlet_K": 1500,
+      "heat_fraction_source": "assumed",
+      "alpha_cool": 0.5,
+      "f_wall_deposited": 0.07,
+      "deposited_limit_MJ_kg": 36.30604290389812,
+      "heat_to_exhaust_limit_MJ_kg": 36.30604290389812,
+      "added_heat_ideal_Isp_s": 868.9279770634122
+    },
+    {
+      "pressure_bar": 200,
+      "outlet_K": 1500,
+      "heat_fraction_source": "assumed",
+      "alpha_cool": 0.8,
+      "f_wall_deposited": 0.07,
+      "deposited_limit_MJ_kg": 58.08966864623699,
+      "heat_to_exhaust_limit_MJ_kg": 58.08966864623699,
+      "added_heat_ideal_Isp_s": 1099.116612065172
+    },
+    {
+      "pressure_bar": 200,
+      "outlet_K": 1500,
+      "heat_fraction_source": "assumed",
+      "alpha_cool": 0.9,
+      "f_wall_deposited": 0.07,
+      "deposited_limit_MJ_kg": 65.35087722701661,
+      "heat_to_exhaust_limit_MJ_kg": 65.35087722701661,
+      "added_heat_ideal_Isp_s": 1165.7892145591006
+    },
+    {
+      "pressure_bar": 200,
+      "outlet_K": 1500,
+      "heat_fraction_source": "assumed",
+      "alpha_cool": 1,
+      "f_wall_deposited": 0.07,
+      "deposited_limit_MJ_kg": 72.61208580779623,
+      "heat_to_exhaust_limit_MJ_kg": 72.61208580779623,
+      "added_heat_ideal_Isp_s": 1228.8497298884952
+    },
+    {
+      "pressure_bar": 300,
+      "outlet_K": 300,
+      "heat_fraction_source": "BeO Wave-1",
+      "alpha_cool": 1,
+      "f_wall_deposited": 0.07168698574570691,
+      "deposited_limit_MJ_kg": 0.4006022230981937,
+      "heat_to_exhaust_limit_MJ_kg": 0.4006022230981937,
+      "added_heat_ideal_Isp_s": 91.27482306984292
+    },
+    {
+      "pressure_bar": 300,
+      "outlet_K": 300,
+      "heat_fraction_source": "D2O Wave-1",
+      "alpha_cool": 1,
+      "f_wall_deposited": 0.056554650243564056,
+      "deposited_limit_MJ_kg": 0.5077914147335183,
+      "heat_to_exhaust_limit_MJ_kg": 0.5077914147335183,
+      "added_heat_ideal_Isp_s": 102.76305322170933
+    },
+    {
+      "pressure_bar": 300,
+      "outlet_K": 450,
+      "heat_fraction_source": "assumed",
+      "alpha_cool": 0,
+      "f_wall_deposited": 0.07,
+      "deposited_limit_MJ_kg": 0.0,
+      "heat_to_exhaust_limit_MJ_kg": 0.0,
+      "added_heat_ideal_Isp_s": 0.0
+    },
+    {
+      "pressure_bar": 300,
+      "outlet_K": 450,
+      "heat_fraction_source": "assumed",
+      "alpha_cool": 0.5,
+      "f_wall_deposited": 0.07,
+      "deposited_limit_MJ_kg": 4.670569026017587,
+      "heat_to_exhaust_limit_MJ_kg": 4.670569026017587,
+      "added_heat_ideal_Isp_s": 311.65867480908537
+    },
+    {
+      "pressure_bar": 300,
+      "outlet_K": 450,
+      "heat_fraction_source": "assumed",
+      "alpha_cool": 0.8,
+      "f_wall_deposited": 0.07,
+      "deposited_limit_MJ_kg": 7.472910441628139,
+      "heat_to_exhaust_limit_MJ_kg": 7.472910441628139,
+      "added_heat_ideal_Isp_s": 394.2205059785809
+    },
+    {
+      "pressure_bar": 300,
+      "outlet_K": 450,
+      "heat_fraction_source": "assumed",
+      "alpha_cool": 0.9,
+      "f_wall_deposited": 0.07,
+      "deposited_limit_MJ_kg": 8.407024246831657,
+      "heat_to_exhaust_limit_MJ_kg": 8.407024246831657,
+      "added_heat_ideal_Isp_s": 418.1339895903697
+    },
+    {
+      "pressure_bar": 300,
+      "outlet_K": 450,
+      "heat_fraction_source": "assumed",
+      "alpha_cool": 1,
+      "f_wall_deposited": 0.07,
+      "deposited_limit_MJ_kg": 9.341138052035173,
+      "heat_to_exhaust_limit_MJ_kg": 9.341138052035173,
+      "added_heat_ideal_Isp_s": 440.7519247462345
+    },
+    {
+      "pressure_bar": 300,
+      "outlet_K": 500,
+      "heat_fraction_source": "assumed",
+      "alpha_cool": 0,
+      "f_wall_deposited": 0.07,
+      "deposited_limit_MJ_kg": 0.0,
+      "heat_to_exhaust_limit_MJ_kg": 0.0,
+      "added_heat_ideal_Isp_s": 0.0
+    },
+    {
+      "pressure_bar": 300,
+      "outlet_K": 500,
+      "heat_fraction_source": "assumed",
+      "alpha_cool": 0.5,
+      "f_wall_deposited": 0.07,
+      "deposited_limit_MJ_kg": 6.230537512044874,
+      "heat_to_exhaust_limit_MJ_kg": 6.230537512044874,
+      "added_heat_ideal_Isp_s": 359.96235114544766
+    },
+    {
+      "pressure_bar": 300,
+      "outlet_K": 500,
+      "heat_fraction_source": "assumed",
+      "alpha_cool": 0.8,
+      "f_wall_deposited": 0.07,
+      "deposited_limit_MJ_kg": 9.9688600192718,
+      "heat_to_exhaust_limit_MJ_kg": 9.9688600192718,
+      "added_heat_ideal_Isp_s": 455.32036061157396
+    },
+    {
+      "pressure_bar": 300,
+      "outlet_K": 500,
+      "heat_fraction_source": "assumed",
+      "alpha_cool": 0.9,
+      "f_wall_deposited": 0.07,
+      "deposited_limit_MJ_kg": 11.214967521680775,
+      "heat_to_exhaust_limit_MJ_kg": 11.214967521680775,
+      "added_heat_ideal_Isp_s": 482.9401719011222
+    },
+    {
+      "pressure_bar": 300,
+      "outlet_K": 500,
+      "heat_fraction_source": "assumed",
+      "alpha_cool": 1,
+      "f_wall_deposited": 0.07,
+      "deposited_limit_MJ_kg": 12.461075024089748,
+      "heat_to_exhaust_limit_MJ_kg": 12.461075024089748,
+      "added_heat_ideal_Isp_s": 509.06363893359855
+    },
+    {
+      "pressure_bar": 300,
+      "outlet_K": 900,
+      "heat_fraction_source": "assumed",
+      "alpha_cool": 0,
+      "f_wall_deposited": 0.07,
+      "deposited_limit_MJ_kg": 0.0,
+      "heat_to_exhaust_limit_MJ_kg": 0.0,
+      "added_heat_ideal_Isp_s": 0.0
+    },
+    {
+      "pressure_bar": 300,
+      "outlet_K": 900,
+      "heat_fraction_source": "assumed",
+      "alpha_cool": 0.5,
+      "f_wall_deposited": 0.07,
+      "deposited_limit_MJ_kg": 24.420435669774697,
+      "heat_to_exhaust_limit_MJ_kg": 24.420435669774697,
+      "added_heat_ideal_Isp_s": 712.6413631553208
+    },
+    {
+      "pressure_bar": 300,
+      "outlet_K": 900,
+      "heat_fraction_source": "assumed",
+      "alpha_cool": 0.8,
+      "f_wall_deposited": 0.07,
+      "deposited_limit_MJ_kg": 39.07269707163951,
+      "heat_to_exhaust_limit_MJ_kg": 39.07269707163951,
+      "added_heat_ideal_Isp_s": 901.4279449672048
+    },
+    {
+      "pressure_bar": 300,
+      "outlet_K": 900,
+      "heat_fraction_source": "assumed",
+      "alpha_cool": 0.9,
+      "f_wall_deposited": 0.07,
+      "deposited_limit_MJ_kg": 43.95678420559445,
+      "heat_to_exhaust_limit_MJ_kg": 43.95678420559445,
+      "added_heat_ideal_Isp_s": 956.1087189560468
+    },
+    {
+      "pressure_bar": 300,
+      "outlet_K": 900,
+      "heat_fraction_source": "assumed",
+      "alpha_cool": 1,
+      "f_wall_deposited": 0.07,
+      "deposited_limit_MJ_kg": 48.840871339549395,
+      "heat_to_exhaust_limit_MJ_kg": 48.840871339549395,
+      "added_heat_ideal_Isp_s": 1007.8270808823047
+    },
+    {
+      "pressure_bar": 300,
+      "outlet_K": 1200,
+      "heat_fraction_source": "assumed",
+      "alpha_cool": 0,
+      "f_wall_deposited": 0.07,
+      "deposited_limit_MJ_kg": 0.0,
+      "heat_to_exhaust_limit_MJ_kg": 0.0,
+      "added_heat_ideal_Isp_s": 0.0
+    },
+    {
+      "pressure_bar": 300,
+      "outlet_K": 1200,
+      "heat_fraction_source": "assumed",
+      "alpha_cool": 0.5,
+      "f_wall_deposited": 0.07,
+      "deposited_limit_MJ_kg": 30.3524085401026,
+      "heat_to_exhaust_limit_MJ_kg": 30.3524085401026,
+      "added_heat_ideal_Isp_s": 794.4945123222226
+    },
+    {
+      "pressure_bar": 300,
+      "outlet_K": 1200,
+      "heat_fraction_source": "assumed",
+      "alpha_cool": 0.8,
+      "f_wall_deposited": 0.07,
+      "deposited_limit_MJ_kg": 48.56385366416416,
+      "heat_to_exhaust_limit_MJ_kg": 48.56385366416416,
+      "added_heat_ideal_Isp_s": 1004.9648989771744
+    },
+    {
+      "pressure_bar": 300,
+      "outlet_K": 1200,
+      "heat_fraction_source": "assumed",
+      "alpha_cool": 0.9,
+      "f_wall_deposited": 0.07,
+      "deposited_limit_MJ_kg": 54.63433537218468,
+      "heat_to_exhaust_limit_MJ_kg": 54.63433537218468,
+      "added_heat_ideal_Isp_s": 1065.9262423818204
+    },
+    {
+      "pressure_bar": 300,
+      "outlet_K": 1200,
+      "heat_fraction_source": "assumed",
+      "alpha_cool": 1,
+      "f_wall_deposited": 0.07,
+      "deposited_limit_MJ_kg": 60.7048170802052,
+      "heat_to_exhaust_limit_MJ_kg": 60.7048170802052,
+      "added_heat_ideal_Isp_s": 1123.5849145570853
+    },
+    {
+      "pressure_bar": 300,
+      "outlet_K": 1500,
+      "heat_fraction_source": "assumed",
+      "alpha_cool": 0,
+      "f_wall_deposited": 0.07,
+      "deposited_limit_MJ_kg": 0.0,
+      "heat_to_exhaust_limit_MJ_kg": 0.0,
+      "added_heat_ideal_Isp_s": 0.0
+    },
+    {
+      "pressure_bar": 300,
+      "outlet_K": 1500,
+      "heat_fraction_source": "assumed",
+      "alpha_cool": 0.5,
+      "f_wall_deposited": 0.07,
+      "deposited_limit_MJ_kg": 36.11482265215321,
+      "heat_to_exhaust_limit_MJ_kg": 36.11482265215321,
+      "added_heat_ideal_Isp_s": 866.6366782354066
+    },
+    {
+      "pressure_bar": 300,
+      "outlet_K": 1500,
+      "heat_fraction_source": "assumed",
+      "alpha_cool": 0.8,
+      "f_wall_deposited": 0.07,
+      "deposited_limit_MJ_kg": 57.783716243445134,
+      "heat_to_exhaust_limit_MJ_kg": 57.783716243445134,
+      "added_heat_ideal_Isp_s": 1096.2183228265433
+    },
+    {
+      "pressure_bar": 300,
+      "outlet_K": 1500,
+      "heat_fraction_source": "assumed",
+      "alpha_cool": 0.9,
+      "f_wall_deposited": 0.07,
+      "deposited_limit_MJ_kg": 65.00668077387577,
+      "heat_to_exhaust_limit_MJ_kg": 65.00668077387577,
+      "added_heat_ideal_Isp_s": 1162.715114597389
+    },
+    {
+      "pressure_bar": 300,
+      "outlet_K": 1500,
+      "heat_fraction_source": "assumed",
+      "alpha_cool": 1,
+      "f_wall_deposited": 0.07,
+      "deposited_limit_MJ_kg": 72.22964530430642,
+      "heat_to_exhaust_limit_MJ_kg": 72.22964530430642,
+      "added_heat_ideal_Isp_s": 1225.60934401048
+    }
+  ],
+  "solution_model": {
+    "salt_mole_fraction": 0.02,
+    "salt_cp_MJ_kg_K": 0.00026
+  },
+  "single_liquid_solution_estimates": [
+    {
+      "salt": "UO2SO4",
+      "pressure_bar": 100,
+      "outlet_K": 450,
+      "salt_mass_fraction": 0.2928086926719438,
+      "estimated_solution_dh_MJ_kg": 0.4796054867420094,
+      "alpha_cool": 1,
+      "f_wall_deposited": 0.07,
+      "deposited_limit_MJ_kg": 6.851506953457277,
+      "heat_to_exhaust_limit_MJ_kg": 6.851506953457277,
+      "added_heat_ideal_Isp_s": 377.47428717472445
+    },
+    {
+      "salt": "UO2SO4",
+      "pressure_bar": 100,
+      "outlet_K": 500,
+      "salt_mass_fraction": 0.2928086926719438,
+      "estimated_solution_dh_MJ_kg": 0.6412866232058312,
+      "alpha_cool": 1,
+      "f_wall_deposited": 0.07,
+      "deposited_limit_MJ_kg": 9.161237474369017,
+      "heat_to_exhaust_limit_MJ_kg": 9.161237474369017,
+      "added_heat_ideal_Isp_s": 436.4870795778432
+    },
+    {
+      "salt": "UO2SO4",
+      "pressure_bar": 100,
+      "outlet_K": 559,
+      "salt_mass_fraction": 0.2928086926719438,
+      "estimated_solution_dh_MJ_kg": 0.8498549969822393,
+      "alpha_cool": 1,
+      "f_wall_deposited": 0.07,
+      "deposited_limit_MJ_kg": 12.140785671174847,
+      "heat_to_exhaust_limit_MJ_kg": 12.140785671174847,
+      "added_heat_ideal_Isp_s": 502.4787712795529
+    },
+    {
+      "salt": "UO2F2",
+      "pressure_bar": 100,
+      "outlet_K": 450,
+      "salt_mass_fraction": 0.2583107826548801,
+      "estimated_solution_dh_MJ_kg": 0.5010101364903375,
+      "alpha_cool": 1,
+      "f_wall_deposited": 0.07,
+      "deposited_limit_MJ_kg": 7.157287664147678,
+      "heat_to_exhaust_limit_MJ_kg": 7.157287664147678,
+      "added_heat_ideal_Isp_s": 385.8056278924195
+    },
+    {
+      "salt": "UO2F2",
+      "pressure_bar": 100,
+      "outlet_K": 500,
+      "salt_mass_fraction": 0.2583107826548801,
+      "estimated_solution_dh_MJ_kg": 0.669944173850726,
+      "alpha_cool": 1,
+      "f_wall_deposited": 0.07,
+      "deposited_limit_MJ_kg": 9.57063105501037,
+      "heat_to_exhaust_limit_MJ_kg": 9.57063105501037,
+      "added_heat_ideal_Isp_s": 446.1332679322607
+    },
+    {
+      "salt": "UO2SO4",
+      "pressure_bar": 200,
+      "outlet_K": 450,
+      "salt_mass_fraction": 0.2928086926719438,
+      "estimated_solution_dh_MJ_kg": 0.4768979958033779,
+      "alpha_cool": 1,
+      "f_wall_deposited": 0.07,
+      "deposited_limit_MJ_kg": 6.812828511476826,
+      "heat_to_exhaust_limit_MJ_kg": 6.812828511476826,
+      "added_heat_ideal_Isp_s": 376.40731161042066
+    },
+    {
+      "salt": "UO2SO4",
+      "pressure_bar": 200,
+      "outlet_K": 500,
+      "salt_mass_fraction": 0.2928086926719438,
+      "estimated_solution_dh_MJ_kg": 0.6367568713449963,
+      "alpha_cool": 1,
+      "f_wall_deposited": 0.07,
+      "deposited_limit_MJ_kg": 9.096526733499946,
+      "heat_to_exhaust_limit_MJ_kg": 9.096526733499946,
+      "added_heat_ideal_Isp_s": 434.94277634207674
+    },
+    {
+      "salt": "UO2SO4",
+      "pressure_bar": 200,
+      "outlet_K": 559,
+      "salt_mass_fraction": 0.2928086926719438,
+      "estimated_solution_dh_MJ_kg": 0.8398854144589151,
+      "alpha_cool": 1,
+      "f_wall_deposited": 0.07,
+      "deposited_limit_MJ_kg": 11.998363063698786,
+      "heat_to_exhaust_limit_MJ_kg": 11.998363063698786,
+      "added_heat_ideal_Isp_s": 499.5228070694103
+    },
+    {
+      "salt": "UO2F2",
+      "pressure_bar": 200,
+      "outlet_K": 450,
+      "salt_mass_fraction": 0.2583107826548801,
+      "estimated_solution_dh_MJ_kg": 0.4981705698632678,
+      "alpha_cool": 1,
+      "f_wall_deposited": 0.07,
+      "deposited_limit_MJ_kg": 7.116722426618111,
+      "heat_to_exhaust_limit_MJ_kg": 7.116722426618111,
+      "added_heat_ideal_Isp_s": 384.71076235353627
+    },
+    {
+      "salt": "UO2F2",
+      "pressure_bar": 200,
+      "outlet_K": 500,
+      "salt_mass_fraction": 0.2583107826548801,
+      "estimated_solution_dh_MJ_kg": 0.6651934535327346,
+      "alpha_cool": 1,
+      "f_wall_deposited": 0.07,
+      "deposited_limit_MJ_kg": 9.502763621896207,
+      "heat_to_exhaust_limit_MJ_kg": 9.502763621896207,
+      "added_heat_ideal_Isp_s": 444.5486395234514
+    },
+    {
+      "salt": "UO2F2",
+      "pressure_bar": 200,
+      "outlet_K": 590,
+      "salt_mass_fraction": 0.2583107826548801,
+      "estimated_solution_dh_MJ_kg": 1.0029040422304576,
+      "alpha_cool": 1,
+      "f_wall_deposited": 0.07,
+      "deposited_limit_MJ_kg": 14.32720060329225,
+      "heat_to_exhaust_limit_MJ_kg": 14.32720060329225,
+      "added_heat_ideal_Isp_s": 545.8521096299985
+    },
+    {
+      "salt": "UO2F2",
+      "pressure_bar": 200,
+      "outlet_K": 620,
+      "salt_mass_fraction": 0.2583107826548801,
+      "estimated_solution_dh_MJ_kg": 1.1488015201325146,
+      "alpha_cool": 1,
+      "f_wall_deposited": 0.07,
+      "deposited_limit_MJ_kg": 16.411450287607348,
+      "heat_to_exhaust_limit_MJ_kg": 16.411450287607348,
+      "added_heat_ideal_Isp_s": 584.2084079067992
+    },
+    {
+      "salt": "UO2SO4",
+      "pressure_bar": 300,
+      "outlet_K": 450,
+      "salt_mass_fraction": 0.2928086926719438,
+      "estimated_solution_dh_MJ_kg": 0.4743704650014113,
+      "alpha_cool": 1,
+      "f_wall_deposited": 0.07,
+      "deposited_limit_MJ_kg": 6.7767209285915895,
+      "heat_to_exhaust_limit_MJ_kg": 6.7767209285915895,
+      "added_heat_ideal_Isp_s": 375.4085183676276
+    },
+    {
+      "salt": "UO2SO4",
+      "pressure_bar": 300,
+      "outlet_K": 500,
+      "salt_mass_fraction": 0.2928086926719438,
+      "estimated_solution_dh_MJ_kg": 0.6326244394295355,
+      "alpha_cool": 1,
+      "f_wall_deposited": 0.07,
+      "deposited_limit_MJ_kg": 9.037491991850507,
+      "heat_to_exhaust_limit_MJ_kg": 9.037491991850507,
+      "added_heat_ideal_Isp_s": 433.529130771164
+    },
+    {
+      "salt": "UO2SO4",
+      "pressure_bar": 300,
+      "outlet_K": 559,
+      "salt_mass_fraction": 0.2928086926719438,
+      "estimated_solution_dh_MJ_kg": 0.8314924749411107,
+      "alpha_cool": 1,
+      "f_wall_deposited": 0.07,
+      "deposited_limit_MJ_kg": 11.87846392773015,
+      "heat_to_exhaust_limit_MJ_kg": 11.87846392773015,
+      "added_heat_ideal_Isp_s": 497.0206853055022
+    },
+    {
+      "salt": "UO2F2",
+      "pressure_bar": 300,
+      "outlet_K": 450,
+      "salt_mass_fraction": 0.2583107826548801,
+      "estimated_solution_dh_MJ_kg": 0.4955197421128403,
+      "alpha_cool": 1,
+      "f_wall_deposited": 0.07,
+      "deposited_limit_MJ_kg": 7.07885345875486,
+      "heat_to_exhaust_limit_MJ_kg": 7.07885345875486,
+      "added_heat_ideal_Isp_s": 383.68585013339623
+    },
+    {
+      "salt": "UO2F2",
+      "pressure_bar": 300,
+      "outlet_K": 500,
+      "salt_mass_fraction": 0.2583107826548801,
+      "estimated_solution_dh_MJ_kg": 0.6608594350552021,
+      "alpha_cool": 1,
+      "f_wall_deposited": 0.07,
+      "deposited_limit_MJ_kg": 9.440849072217171,
+      "heat_to_exhaust_limit_MJ_kg": 9.440849072217171,
+      "added_heat_ideal_Isp_s": 443.0980610778701
+    },
+    {
+      "salt": "UO2F2",
+      "pressure_bar": 300,
+      "outlet_K": 590,
+      "salt_mass_fraction": 0.2583107826548801,
+      "estimated_solution_dh_MJ_kg": 0.9882588179119414,
+      "alpha_cool": 1,
+      "f_wall_deposited": 0.07,
+      "deposited_limit_MJ_kg": 14.117983113027732,
+      "heat_to_exhaust_limit_MJ_kg": 14.117983113027732,
+      "added_heat_ideal_Isp_s": 541.8519633073381
+    },
+    {
+      "salt": "UO2F2",
+      "pressure_bar": 300,
+      "outlet_K": 620,
+      "salt_mass_fraction": 0.2583107826548801,
+      "estimated_solution_dh_MJ_kg": 1.1180103458782753,
+      "alpha_cool": 1,
+      "f_wall_deposited": 0.07,
+      "deposited_limit_MJ_kg": 15.971576369689645,
+      "heat_to_exhaust_limit_MJ_kg": 15.971576369689645,
+      "added_heat_ideal_Isp_s": 576.3260012885393
+    }
+  ],
+  "radiator": {
+    "total_emitting_area_m2": 100,
+    "emissivity": 0.9,
+    "sink_K": 3,
+    "view_factor": 1,
+    "cases": [
+      {
+        "emitter_K": 450,
+        "mass_flow_kg_s": 1,
+        "radiated_MW": 0.20926871150383658,
+        "radiated_MJ_kg": 0.20926871150383658,
+        "increase_in_deposited_limit_MJ_kg": 2.9895530214833794,
+        "increase_in_exhaust_heat_limit_MJ_kg": 2.780284309979543
+      },
+      {
+        "emitter_K": 450,
+        "mass_flow_kg_s": 100,
+        "radiated_MW": 0.20926871150383658,
+        "radiated_MJ_kg": 0.0020926871150383657,
+        "increase_in_deposited_limit_MJ_kg": 0.029895530214833793,
+        "increase_in_exhaust_heat_limit_MJ_kg": 0.02780284309979543
+      },
+      {
+        "emitter_K": 450,
+        "mass_flow_kg_s": 1000,
+        "radiated_MW": 0.20926871150383658,
+        "radiated_MJ_kg": 0.0002092687115038366,
+        "increase_in_deposited_limit_MJ_kg": 0.0029895530214833796,
+        "increase_in_exhaust_heat_limit_MJ_kg": 0.002780284309979543
+      },
+      {
+        "emitter_K": 500,
+        "mass_flow_kg_s": 1,
+        "radiated_MW": 0.31895856065537975,
+        "radiated_MJ_kg": 0.31895856065537975,
+        "increase_in_deposited_limit_MJ_kg": 4.556550866505424,
+        "increase_in_exhaust_heat_limit_MJ_kg": 4.237592305850045
+      },
+      {
+        "emitter_K": 500,
+        "mass_flow_kg_s": 100,
+        "radiated_MW": 0.31895856065537975,
+        "radiated_MJ_kg": 0.0031895856065537976,
+        "increase_in_deposited_limit_MJ_kg": 0.045565508665054245,
+        "increase_in_exhaust_heat_limit_MJ_kg": 0.04237592305850045
+      },
+      {
+        "emitter_K": 500,
+        "mass_flow_kg_s": 1000,
+        "radiated_MW": 0.31895856065537975,
+        "radiated_MJ_kg": 0.00031895856065537975,
+        "increase_in_deposited_limit_MJ_kg": 0.004556550866505424,
+        "increase_in_exhaust_heat_limit_MJ_kg": 0.004237592305850045
+      },
+      {
+        "emitter_K": 900,
+        "mass_flow_kg_s": 1,
+        "radiated_MW": 3.34829939026194,
+        "radiated_MJ_kg": 3.34829939026194,
+        "increase_in_deposited_limit_MJ_kg": 47.832848432313426,
+        "increase_in_exhaust_heat_limit_MJ_kg": 44.48454904205148
+      },
+      {
+        "emitter_K": 900,
+        "mass_flow_kg_s": 100,
+        "radiated_MW": 3.34829939026194,
+        "radiated_MJ_kg": 0.0334829939026194,
+        "increase_in_deposited_limit_MJ_kg": 0.47832848432313424,
+        "increase_in_exhaust_heat_limit_MJ_kg": 0.44484549042051486
+      },
+      {
+        "emitter_K": 900,
+        "mass_flow_kg_s": 1000,
+        "radiated_MW": 3.34829939026194,
+        "radiated_MJ_kg": 0.00334829939026194,
+        "increase_in_deposited_limit_MJ_kg": 0.04783284843231342,
+        "increase_in_exhaust_heat_limit_MJ_kg": 0.044484549042051486
+      }
+    ]
+  }
+}

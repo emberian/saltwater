@@ -38,6 +38,7 @@ import math
 import os
 import shutil
 import time
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
@@ -302,6 +303,7 @@ def make_hot_reflector_material(
 # ---------------------------------------------------------------------------
 
 
+@contextmanager
 def _run_openmc_model(work_dir: Path, model: Any, threads: int) -> Any:
     import openmc
 
@@ -309,12 +311,20 @@ def _run_openmc_model(work_dir: Path, model: Any, threads: int) -> Any:
         shutil.rmtree(work_dir)
     work_dir.mkdir(parents=True)
     prev = os.getcwd()
+    sp = None
     try:
         os.chdir(work_dir)
         model.export_to_xml()
         sp_path = model.run(threads=threads, output=False)
-        return openmc.StatePoint(sp_path)
+        sp = openmc.StatePoint(sp_path)
+        os.chdir(prev)
+        yield sp
     finally:
+        if sp is not None:
+            try:
+                sp.close()
+            except Exception:
+                pass
         openmc.reset_auto_ids()
         os.chdir(prev)
         shutil.rmtree(work_dir, ignore_errors=True)
@@ -362,8 +372,11 @@ def eval_infinite_fuel(
     settings.temperature = {"method": "interpolation"}
 
     model = openmc.Model(geometry=geom, materials=openmc.Materials([mat]), settings=settings, tallies=tallies)
-    sp = _run_openmc_model(work_dir, model, threads=threads)
-    lib1.load_from_statepoint(sp)
+    with _run_openmc_model(work_dir, model, threads=threads) as sp:
+        lib1.load_from_statepoint(sp)
+        keff_val = float(sp.keff.nominal_value)
+        keff_sd = float(sp.keff.std_dev)
+        arr = sp.get_tally(name="two_group").mean[:, 0, :].copy()
 
     Sa = float(lib1.get_mgxs(cell, "absorption").get_xs()[0])
     Sf = float(lib1.get_mgxs(cell, "fission").get_xs()[0])
@@ -373,7 +386,6 @@ def eval_infinite_fuel(
     Bm2 = (nuSf - Sa) / max(1.0e-30, D)
     Rc_bare_asymp_cm = math.sqrt(8.25064 / Bm2) if Bm2 > 0.0 else None
 
-    arr = sp.get_tally(name="two_group").mean[:, 0, :]
     flux_th = float(arr[0, 0])
     fiss_th, fiss_fast = float(arr[0, 1]), float(arr[1, 1])
     fiss_tot = fiss_th + fiss_fast
@@ -385,8 +397,8 @@ def eval_infinite_fuel(
         "enrichment_wt": enrichment_wt,
         "rho_g_cm3": rho_g_cm3,
         "T_K": meta["T_K"],
-        "k_inf": float(sp.keff.nominal_value),
-        "k_inf_std": float(sp.keff.std_dev),
+        "k_inf": keff_val,
+        "k_inf_std": keff_sd,
         "Sigma_a_cm": Sa,
         "Sigma_f_cm": Sf,
         "D_cm": D,
@@ -411,10 +423,11 @@ def eval_cavity_cylinder(
     reflector_use_sab: bool | None = None,
     include_inlet_reflector: bool = True,
     photon_transport: bool = False,
-    particles: int = 5000,
+    electron_treatment: str = "led",
+    particles: int = 4000,
     batches: int = 50,
     inactive: int = 10,
-    threads: int = 8,
+    threads: int = 2,
 ) -> dict[str, Any]:
     """Evaluate finite cylinder cavity (bare or radial + upstream-inlet-end reflected).
 
@@ -482,6 +495,9 @@ def eval_cavity_cylinder(
     settings.inactive = inactive
     settings.particles = particles
     settings.photon_transport = bool(photon_transport)
+    if photon_transport:
+        settings.electron_treatment = electron_treatment
+        settings.cutoff = {"energy_photon": 1000.0}
     settings.temperature = {"method": "interpolation"}
     settings.source = openmc.IndependentSource(
         space=openmc.stats.CylindricalIndependent(
@@ -492,9 +508,16 @@ def eval_cavity_cylinder(
     )
 
     model = openmc.Model(geometry=geom, materials=openmc.Materials(mats), settings=settings, tallies=tallies)
-    sp = _run_openmc_model(work_dir, model, threads=threads)
+    with _run_openmc_model(work_dir, model, threads=threads) as sp:
+        keff_val = float(sp.keff.nominal_value)
+        keff_sd = float(sp.keff.std_dev)
+        arr2g = sp.get_tally(name="core_2g").mean[:, 0, :].copy()
+        if photon_transport:
+            tot_mean = sp.get_tally(name="heat_total").mean[:, 0, :].copy()
+            tot_sd = sp.get_tally(name="heat_total").std_dev[:, 0, :].copy()
+            part_mean = sp.get_tally(name="heat_particle").mean[:, 0, 0].copy()
+            part_sd = sp.get_tally(name="heat_particle").std_dev[:, 0, 0].copy()
 
-    arr2g = sp.get_tally(name="core_2g").mean[:, 0, :]
     flux_th, flux_fast = float(arr2g[0, 0]), float(arr2g[1, 0])
     fiss_th, fiss_fast = float(arr2g[0, 1]), float(arr2g[1, 1])
     nuf_th, nuf_fast = float(arr2g[0, 2]), float(arr2g[1, 2])
@@ -503,8 +526,8 @@ def eval_cavity_cylinder(
     sigma_f_th_b = (fiss_th / max(1.0e-30, flux_th)) / max(1.0e-30, n_u235_b_cm) if n_u235_b_cm > 0 else 0.0
 
     out: dict[str, Any] = {
-        "keff": float(sp.keff.nominal_value),
-        "keff_std": float(sp.keff.std_dev),
+        "keff": keff_val,
+        "keff_std": keff_sd,
         "thermal_fission_frac": fiss_th / max(1.0e-30, fiss_tot),
         "thermal_nu_fission_frac": nuf_th / max(1.0e-30, nuf_tot),
         "thermal_flux_frac": flux_th / max(1.0e-30, flux_th + flux_fast),
@@ -517,10 +540,6 @@ def eval_cavity_cylinder(
         out["reflector_use_sab"] = ref_meta["use_sab"]
 
     if photon_transport:
-        tot_mean = sp.get_tally(name="heat_total").mean[:, 0, :]
-        tot_sd = sp.get_tally(name="heat_total").std_dev[:, 0, :]
-        part_mean = sp.get_tally(name="heat_particle").mean[:, 0, 0]
-        part_sd = sp.get_tally(name="heat_particle").std_dev[:, 0, 0]
         # CellFilter is outer filter, ParticleFilter(["neutron", "photon"]) is inner filter:
         # index 0 = (core, neutron), 1 = (core, photon), 2 = (ref, neutron), 3 = (ref, photon)
         fiss_src = max(1.0e-30, float(tot_mean[0, 0]))
@@ -633,12 +652,12 @@ def search_critical_equilateral_cylinder(
     warm_rc_cm: float | None = None,
     R_max_cm: float = 250.0,
     R_min_cm: float = 1.5,
-    search_particles: int = 3500,
-    search_batches: int = 38,
-    search_inactive: int = 8,
-    verify_particles: int = 6000,
-    verify_batches: int = 65,
-    verify_inactive: int = 13,
+    search_particles: int = 2200,
+    search_batches: int = 28,
+    search_inactive: int = 6,
+    verify_particles: int = 4000,
+    verify_batches: int = 50,
+    verify_inactive: int = 10,
     threads: int = 2,
 ) -> dict[str, Any]:
     """Find critical equilateral cylinder radius R_c (L = 2 R_c) up to R_max_cm = 250 cm.
@@ -777,8 +796,8 @@ def search_critical_equilateral_cylinder(
     side = 0
     R_best = math.exp(0.5 * (x_lo + x_hi))
 
-    for _ in range(7):
-        if (x_hi - x_lo) <= 0.012:
+    for _ in range(4):
+        if (x_hi - x_lo) <= 0.016:
             break
         if abs(f_hi - f_lo) > 1.0e-6:
             x_sec = x_lo - f_lo * (x_hi - x_lo) / (f_hi - f_lo)
@@ -1149,6 +1168,9 @@ def eval_spatial_bypass_layouts(
         settings.inactive = inactive
         settings.particles = particles
         settings.photon_transport = bool(photon_transport)
+        if photon_transport:
+            settings.electron_treatment = "led"
+            settings.cutoff = {"energy_photon": 1000.0}
         settings.temperature = {"method": "interpolation"}
         settings.source = openmc.IndependentSource(
             space=openmc.stats.CylindricalIndependent(
@@ -1159,21 +1181,24 @@ def eval_spatial_bypass_layouts(
         )
 
         model = openmc.Model(geometry=geom, materials=openmc.Materials(mats), settings=settings, tallies=tallies)
-        sp = _run_openmc_model(work_root / layout_key, model, threads=threads)
+        with _run_openmc_model(work_root / layout_key, model, threads=threads) as sp:
+            keff_val = float(sp.keff.nominal_value)
+            keff_sd = float(sp.keff.std_dev)
+            arr = sp.get_tally(name="fiss_2g").mean[:, 0, :].copy()
+            if photon_transport:
+                hm = sp.get_tally(name="ht_tot").mean[:, 0, :].copy()
+                pm = sp.get_tally(name="ht_part").mean[:, 0, 0].copy()
 
-        arr = sp.get_tally(name="fiss_2g").mean[:, 0, :]
         flux_th = float(arr[0, 0])
         fiss_th, fiss_fast = float(arr[0, 1]), float(arr[1, 1])
         fiss_tot = max(1.0e-30, fiss_th + fiss_fast)
         lres: dict[str, Any] = {
-            "keff": float(sp.keff.nominal_value),
-            "keff_std": float(sp.keff.std_dev),
+            "keff": keff_val,
+            "keff_std": keff_sd,
             "thermal_fission_frac": fiss_th / fiss_tot,
             "sigma_f_th_barns": (fiss_th / max(1.0e-30, flux_th)) / max(1.0e-30, n235_fiss),
         }
         if photon_transport:
-            hm = sp.get_tally(name="ht_tot").mean[:, 0, :]
-            pm = sp.get_tally(name="ht_part").mean[:, 0, 0]
             h_fiss = float(hm[0, 2])
             if c_byp is not None:
                 h_byp = float(hm[1, 2])
@@ -1729,9 +1754,13 @@ def run_stage_surfaces(
                 for rkind, rthk, rtemp in ref_configs:
                     if ms == 0.06 and rthk in (15.0, 30.0) and rkind == "D2O":
                         continue
-                    if salt == "UO2SO4" and ms == 0.06 and rkind == "BeO" and rthk == 15.0:
+                    if ms == 0.06 and rkind == "BeO" and rthk == 15.0:
                         continue
                     for rho in densities:
+                        if salt == "UO2SO4" and rthk in (15.0, 30.0) and rkind == "D2O" and rho not in (0.055, 1.30):
+                            continue
+                        if salt == "UO2SO4" and rkind == "BeO" and rthk == 15.0 and rho not in (0.055, 1.30):
+                            continue
                         surface_jobs.append((salt, ms, enr, rkind, rthk, rtemp, rho))
 
     for idx, (salt, ms, enr, rkind, rthk, rtemp, rho) in enumerate(surface_jobs):
@@ -1761,9 +1790,9 @@ def run_stage_surfaces(
             reflector_thick_cm=rthk,
             reflector_temp_K=rtemp,
             warm_rc_cm=warm_rc,
-            verify_particles=10000 if is_key_anchor else 6000,
-            verify_batches=95 if is_key_anchor else 65,
-            verify_inactive=15 if is_key_anchor else 13,
+            verify_particles=7000 if is_key_anchor else 4000,
+            verify_batches=80 if is_key_anchor else 50,
+            verify_inactive=15 if is_key_anchor else 10,
             threads=threads,
         )
         data["critical_surfaces_equilateral"].append(res)
@@ -1891,6 +1920,8 @@ def run_stage_spatial(data: dict[str, Any], out_json: Path, work_root: Path, thr
                 for clabel, ms, rho_override, slip, tfiss in conc_specs:
                     if salt == "UO2SO4" and clabel in ("6mol_mist", "55wt_mist"):
                         continue
+                    if salt == "UO2F2" and clabel == "55wt_mist" and not (R_cm == 75.0 and enr == 0.932):
+                        continue
                     rho_fiss = (
                         fissile_stream_density_g_cm3(salt, ms, enr, rho_steam_g_cm3=0.055)
                         if rho_override is None
@@ -1898,6 +1929,10 @@ def run_stage_spatial(data: dict[str, Any], out_json: Path, work_root: Path, thr
                     )
                     for fb in (0.0, 0.50, 0.80, 0.90):
                         if clabel == "55wt_liquid_film_S15" and fb == 0.0:
+                            continue
+                        if enr == 0.20 and R_cm == 50.0 and fb not in (0.0, 0.80):
+                            continue
+                        if salt == "UO2SO4" and fb in (0.50, 0.90) and not (R_cm == 75.0 and enr == 0.932 and clabel == "12mol_mist"):
                             continue
                         tag = f"R{R_cm:.0f}_{salt}_e{enr}_{clabel}_fb{fb:.2f}"
                         # Enable coupled n-gamma heating on key R=50 & R=75 peripheral-bypass points!
@@ -1960,9 +1995,9 @@ def run_stage_spatial(data: dict[str, Any], out_json: Path, work_root: Path, thr
             temp_fiss_K=jb["temp_fiss_K"],
             slip_fissile_holdup=jb["slip"],
             photon_transport=jb["photon"],
-            particles=4000,
-            batches=50,
-            inactive=10,
+            particles=4000 if jb["photon"] else 2500,
+            batches=45 if jb["photon"] else 34,
+            inactive=9 if jb["photon"] else 7,
             threads=threads,
         )
         res["tag"] = jb["tag"]
@@ -2004,6 +2039,8 @@ def run_stage_photon_and_thermo(
         for rkind, rthk, rtemp in ref_grid:
             for salt in ALLOWED_SALTS:
                 for rho in rho_grid:
+                    if salt == "UO2SO4" and rthk in (50.0, 60.0) and rho not in (0.002, 0.020, 0.055, 0.15, 1.30):
+                        continue
                     np_jobs.append(
                         {
                             "tag": f"np_R{R_cm:.0f}_{rkind}{rthk:.0f}_{salt}_e0.932_ms0.02_rho{rho:.4f}",
@@ -2082,6 +2119,7 @@ def run_stage_photon_and_thermo(
         t0 = time.time()
         fmat, fmeta = make_fuel_material(jb["rho_g_cm3"], jb["salt"], jb["mol_salt"], jb["enrichment_wt"])
         is_anchor = jb["rho_g_cm3"] in (0.020, 0.055) and jb["R_cm"] == 75.0 and jb["salt"] == "UO2F2"
+        # Also include 1 explicit TTB vs LED electron-treatment check on R=75, BeO30, rho=0.055!
         res = eval_cavity_cylinder(
             work_root / f"np_{idx:03d}",
             fuel_mat=fmat,
@@ -2093,9 +2131,10 @@ def run_stage_photon_and_thermo(
             reflector_temp_K=jb["rtemp"],
             include_inlet_reflector=jb["inlet_ref"],
             photon_transport=True,
-            particles=10000 if is_anchor else 4000,
-            batches=95 if is_anchor else 50,
-            inactive=15 if is_anchor else 10,
+            electron_treatment="ttb" if jb["tag"].startswith("np_xcheck_") else "led",
+            particles=6000 if is_anchor else 2200,
+            batches=60 if is_anchor else 32,
+            inactive=12 if is_anchor else 7,
             threads=threads,
         )
         rec = {

@@ -2,7 +2,7 @@
 
 Forms and solves the generalized eigenvalue problem A v = lambda M v around the washout-compensated
 stationary boiling state of the 3 m core across three physical regimes:
-1. ``clamped_power_ledinegg``: Thermal power fixed at P = P* (neutronic feedback clamped off).
+1. ``clamped_power_density_wave``: Thermal power fixed at P = P* (neutronic feedback clamped off).
 2. ``coupled_constant_exit_pressure``: N_z axial enthalpy cells + inlet mass flux G_0 + prompt
    neutron amplitude n + 6 advected delayed-neutron precursor groups C_1..C_6 under constant
    chamber exit pressure.
@@ -176,7 +176,7 @@ def compute_linear_stability_spectrum(
     dGnoz_dhN = A_throat_ratio * (noz_hp.throat.rho_kg_m3 * noz_hp.throat.u_m_s - noz_hm.throat.rho_kg_m3 * noz_hm.throat.u_m_s) / 4000.0
 
     def _run_mode(mode: str, K_in: float) -> dict:
-        if mode == "clamped_power_ledinegg":
+        if mode == "clamped_power_density_wave":
             dim = N_z + 1
         elif mode == "coupled_constant_exit_pressure":
             dim = N_z + 8
@@ -188,8 +188,8 @@ def compute_linear_stability_spectrum(
         def _rhs_and_gavg(x: np.ndarray) -> tuple[np.ndarray, float]:
             dh = x[:N_z]
             dG0 = x[N_z]
-            dn = 0.0 if mode == "clamped_power_ledinegg" else x[N_z + 1]
-            dC = np.zeros(6) if mode == "clamped_power_ledinegg" else x[N_z + 2 : N_z + 8]
+            dn = 0.0 if mode == "clamped_power_density_wave" else x[N_z + 1]
+            dC = np.zeros(6) if mode == "clamped_power_density_wave" else x[N_z + 2 : N_z + 8]
             dp_ch = x[N_z + 8] if mode == "coupled_compressible_choked_nozzle" else 0.0
 
             # Outgoing face enthalpies reconstructed from cell centers (staggered FVM: h_face[i] = h_center[i] + 0.5*dq*dz/G0):
@@ -199,7 +199,7 @@ def compute_linear_stability_spectrum(
             dG_prev = dG0
             for i in range(N_z):
                 dh_im1 = 0.0 if i == 0 else dh[i - 1]
-                if mode == "clamped_power_ledinegg":
+                if mode == "clamped_power_density_wave":
                     dq_i = 0.0
                 else:
                     dq_i = q_bar[i] * dn + float(np.dot(dq_dh_shape[i, :], dh)) + dq_dp_shape[i] * dp_ch
@@ -246,7 +246,7 @@ def compute_linear_stability_spectrum(
 
             mom_rhs_over_L = -(ddp_in + ddp_accel + ddp_fric + dp_ch) / L_m
 
-            if mode == "clamped_power_ledinegg":
+            if mode == "clamped_power_density_wave":
                 out = np.empty(dim, dtype=np.float64)
                 out[:N_z] = dh_dot
                 out[N_z] = mom_rhs_over_L
@@ -317,7 +317,7 @@ def compute_linear_stability_spectrum(
         }
 
     sweeps = {}
-    for m_name in ["clamped_power_ledinegg", "coupled_constant_exit_pressure", "coupled_compressible_choked_nozzle"]:
+    for m_name in ["clamped_power_density_wave", "coupled_constant_exit_pressure", "coupled_compressible_choked_nozzle"]:
         sweeps[m_name] = [_run_mode(m_name, K_in) for K_in in K_in_values]
 
     return {

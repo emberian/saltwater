@@ -159,19 +159,23 @@ class WaterEOS95:
         return rho_w, T_val, x_v, False
 
 
-def _single_phase_solution_density_kg_m3(rho_water_kg_m3: float, rho0_water_kg_m3: float, scale0: float) -> float:
-    """Smooth harmonic specific-volume mixture density across single-phase / supercritical expansion.
+def _single_phase_solution_density_kg_m3(
+    rho_water_kg_m3: float,
+    rho0_water_kg_m3: float,
+    scale0: float,
+    w_s0: float = 0.0,
+) -> float:
+    """Smooth partial-specific-volume mixture density across single-phase / supercritical expansion.
 
     Preserves exact inlet solution density ``scale0 * rho0_water`` at inlet water density ``rho0_water``
-    and approaches ``rho_water / (1 - w_s_eff)`` smoothly at low vapor/supercritical density without
-    any threshold jump.
+    and approaches ``rho_water / (1 - w_s0)`` smoothly as ``rho_water -> 0`` without any threshold jump,
+    conserving non-volatile salt mass flux in single-phase superheated vapor and supercritical fluid.
     """
-    if abs(scale0 - 1.0) <= 1.0e-9:
-        return rho_water_kg_m3
-    # Match partial specific volume so rho_sol(rho0_w) = scale0 * rho0_w and scales smoothly with rho_w:
-    # Using constant salt mass fraction carried per unit water: rho_sol = scale0 * rho_w in liquid,
-    # relaxing smoothly toward dilute aerosol/fluid scaling at low density.
-    return rho_water_kg_m3 * scale0
+    if abs(scale0 - 1.0) <= 1.0e-9 or w_s0 <= 0.0:
+        return rho_water_kg_m3 * scale0
+    w_w0 = 1.0 - w_s0
+    ws_vs_eff = max(w_s0 / 10000.0, 1.0 / (scale0 * rho0_water_kg_m3) - w_w0 / rho0_water_kg_m3)
+    return 1.0 / (w_w0 / max(1.0e-6, rho_water_kg_m3) + ws_vs_eff)
 
 
 def solve_streamtube_th(
@@ -187,12 +191,12 @@ def solve_streamtube_th(
     dz_m = (spec.L_cm * 0.01) / n_z
     p0_Pa = spec.p0_bar * 1.0e5
     rho0_w, h0_w = eos.state_pt(p0_Pa, spec.T0_K)
-    rho0 = _single_phase_solution_density_kg_m3(rho0_w, rho0_w, spec.liquid_density_scale)
 
     # Specific enthalpy of mixture: when liquid_density_scale == 1.0, reproduces exact Cambridge pure-water enthalpy;
     # when physical salt mass fraction w_s0 > 0 is used with liquid_density_scale > 1.0, heat capacity is dominated
-    # by the (1 - w_s0) water fraction plus heavy salt (~0.25 kJ/kg-K).
+    # by the (1 - w_s0) water fraction plus heavy salt (~0.26 kJ/kg-K).
     w_s0 = 0.0 if abs(spec.liquid_density_scale - 1.0) <= 1.0e-6 else spec.salt_mass_fraction
+    rho0 = _single_phase_solution_density_kg_m3(rho0_w, rho0_w, spec.liquid_density_scale, w_s0)
     cp_salt = 260.0  # J/(kg K) representative anhydrous uranium halide/uranyl heat capacity
     w_w_eff = 1.0 - w_s0
 
@@ -251,7 +255,7 @@ def solve_streamtube_th(
                     ke_new = 0.5 * (st["w_L_total"] * u_L * u_L + st["w_V_total"] * u_V * u_V)
                     u_bulk = G0 / rho_c
                 else:
-                    rho_c = _single_phase_solution_density_kg_m3(rho_w, rho0_w, spec.liquid_density_scale)
+                    rho_c = _single_phase_solution_density_kg_m3(rho_w, rho0_w, spec.liquid_density_scale, w_s0)
                     u_bulk = G0 / rho_c
                     u_U = u_bulk
                     u_mom_new = u_bulk
@@ -384,7 +388,8 @@ def run_openmc_rz_step(
                 )
             else:
                 # Smooth bound-scattering fraction in subcritical liquid / dense supercritical water (<780 K)
-                rho_w_eq = rho_g / max(1.0, spec.liquid_density_scale)
+                w_s_local = 0.0 if abs(spec.liquid_density_scale - 1.0) <= 1.0e-6 else spec.salt_mass_fraction
+                rho_w_eq = rho_g * (1.0 - w_s_local)
                 if p_Pa < 22.064e6:
                     sab_f = 1.0 if (x_val <= 1.0e-5 and T_val < 647.1) else 0.0
                 else:

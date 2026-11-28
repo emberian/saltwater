@@ -1,0 +1,11 @@
+*Final report of the GPT-6.2 Astra Wave-2 worker `astra-brine-mist-p2` (Pass 2), copied from the coordinating session's scratch; local links rewritten to repository paths. Its commit `98441b2` is merged into `dev` (merge `f5aa602`).*
+
+Pass 2 is committed locally as `98441b2` on `astra-brine-mist-p2`. The worktree is clean. I used the authorized unsigned fallback after 1Password could not find the signing key.
+
+- **Droplet escape.** In a 30 µm droplet at 26 wt% fluoride and 1,000 kg/m³, **99.2% of representative tracks cross the surface, carrying 43.3% of their initial energy**. The ±7.3% stopping sensitivity moves the escaped energy fraction to 41.2–45.7%. The four digitized water LET curves integrated to within 0.59% of Eq. 21 before normalization. [Winter et al., appendix curves](https://hdl.handle.net/10044/1/77228)
+- **Steam heating.** At 100 bar, 1 vol% liquid, and \(d_{32}=6.53\) µm, **82.2%** of the recoil energy escapes the birth droplets and **73.1%** ultimately deposits in steam. At 100 MW/m³ the wet steady superheat is **0.129 K**. Heating newly evaporated steam gives the constant-property, high-power limit \(\Delta T=(h_{fg}/c_p)f/(1-f)\) for fixed \(0<f<1\). After dryout, continuing vapor heating raises enthalpy according to the vapor mass flux.
+- **Phase intersections.** At 100 bar, 1 and 2 mol% sulfate cross the cloud boundary **22.2 and 22.7 K before pure-water boiling**, at zero vapor quality. At 50 bar, the 2 mol% feed reaches the modeled monohydrate boundary after **85.7% of its initial water** evaporates, equivalent to **60.6% of total feed mass**. For 25.87 wt% fluoride at 100 bar, the 311–316 °C boiling band overlaps the 316 °C closed-tube cloud reference. Its isobaric pressure shift remains unmeasured.
+
+Independent ray sampling agreed with the repeated-encounter calculation within two standard errors. The main material uncertainty is the transfer from solid UO₂ to dissolved salt. The proxy underestimated ranges in a separate uranyl-nitrate comparison by 5.9–7.8%, so the SRIM sensitivity alone does not establish accuracy in fluoride brine.
+
+[Derivation and comparison tables](../notes/07-oak-ridge-brine-phase-diagrams-and-mist-fragment-heating.md) · [Machine-readable results](../data/brine_and_mist_results.json)

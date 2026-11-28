@@ -1,0 +1,9 @@
+*Final summary of the GPT-6.2 Astra Wave-2 blind envelope critic, copied from the coordinating session's scratch; the local link is rewritten to the full critique, which is on `dev` as `reviews/06-astra-blind-envelope-critique.md`.*
+
+[Read the analysis](06-astra-blind-envelope-critique.md)
+
+**Boiling can coexist with fission.** The supplied evidence supports a modeled wet-flow operating point near **1.7 MJ/kg**. It establishes neither a steady all-vapor operating point nor a maximum specific energy. The published nozzle calculation gives **91.49 s**. An independent pure-water calculation using the supplied heat input gives **90.4 s** at the same 2 bar exit pressure. [Kraus, Read & Shwageraus, Tables V–VI](https://www.researchgate.net/publication/381162428_Studies_on_the_Nuclear_Salt_Water_Rocket_Concept_by_Means_of_One-Dimensional_Neutronic_Modelling_with_Thermal_Hydraulic_Coupling) · [IAPWS water properties](https://iapws.org/technical-guidance/release/IF97-Rev)
+
+**The 450 s and 900 s targets each require 97.37% conversion** if 10 and 40 MJ/kg of deposited energy are the sole input. Rejecting the example 7.17% reflector load already lowers the respective ceilings to **439.4 s and 878.8 s**, even with perfect conversion of the remainder. Regeneration can recover that heat, but a reflector held at 300 K cannot passively deliver it to 700 K coolant.
+
+Of the three arrangements, separate pure-water cooling has the strongest thermal case for further comparison because its heat pickup can be quantified independently. The retained-film case has the largest uncertainty because a core heating tally does not reveal how much energy leaves in the vapor. I treated the Monte Carlo points as supplied. The report covers thermal architectures and stability constraints and omits enrichment-specific critical-assembly sizing and tuning.

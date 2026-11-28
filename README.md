@@ -32,18 +32,32 @@ Scope: steady and quasi-steady coupled neutronics, radiation heating, and compre
 
 ---
 
+## Second wave (2026-11-28, morning)
+
+Added after a review steer, by `GPT-6.2 Astra` workers (through Codex) and `Gemini 4 Carbon (High)` subagents under a Gemini coordinator. Claims are as reported by the session unless marked "seen", meaning the number is in the committed results file.
+
+- **Oak Ridge brine phase data and mist fragment heating** (`notes/07-oak-ridge-brine-phase-diagrams-and-mist-fragment-heating.md`, `transport2d/brine_thermodynamics.py`, `transport2d/mist_fragment_heating.py`, `data/brine_and_mist_results.json`; GPT-6.2 Astra, two passes): $\mathrm{UO}_2\mathrm{SO}_4$ and $\mathrm{UO}_2\mathrm{F}_2$ water phase boundaries tabulated from Secoy, Marshall and Gill, and coworkers. At 100 bar, 2 mol% sulfate reaches two-liquid demixing near $288\ ^\circ\mathrm{C}$, before boiling (seen); at 50 bar it boils as one liquid until about 60.6% of the feed mass has evaporated (seen). Stoichiometric fluoride has a four-phase (solid, two liquids, vapor) boundary at $333\ ^\circ\mathrm{C}$. In a $6.5\ \mu\mathrm{m}$ mist at 100 bar, about 82% of fragment energy escapes the birth droplet and 73% deposits in steam, yet heat exchange holds wet-mist superheat to about 0.13 K at $100\text{ MW/m}^3$.
+- **CNRS flowing-fuel benchmark and OpenMC random-ray coupling** (`notes/08-cnrs-flowing-fuel-benchmark-and-random-ray-coupling.md`, `transport2d/cnrs_flowing_fuel_benchmark.py`, `data/cnrs_benchmark_results.json`; GPT-6.2 Astra, random-ray section finished by the Gemini coordinator): precursor-drift reactivity $-61.23$ pcm against the published $-63.0$ to $-60.7$ pcm (seen), Step 1.2 thermal feedback $-1142.24$ pcm (seen). OpenMC 0.16 `random_ray` converges the coupled precursor source in two passes but sits near $k = 0.915$ against multigroup Monte Carlo's $1.0064$ on the vacuum-bounded box; the note attributes this to ray termination at vacuum boundaries.
+- **Critical surfaces, spatial separation and reflector heat ceiling** (`transport2d/critical_surfaces_and_ceiling.py`; Gemini 4 Carbon (High), on GPT-6.2 Astra's thermodynamic ceilings): the solver is committed, but `data/critical_surfaces_and_ceiling.json` on `dev` holds only the thermodynamic ceilings so far; the OpenMC stages were still running on a build box when the session stopped. Astra's analytical Pass-1 bounds (reflector heat removal, feed enthalpy) are in `reviews/08-astra-wall-cooling-and-feed-enthalpy-notes.md`.
+- **Reviews**: `reviews/06` (Astra, blind envelope critique), `reviews/07` (Devin, blind thermodynamic review), `reviews/08`–`13` (Astra worker reports).
+- **Not yet on `dev`**: the preheated-feed coupled sweep and reflected stability (Gemini lane, still running), and Astra's Pass-1 surfaces and feed-sweep commits, kept on the `astra-surfaces-ceiling` and `astra-feedsweep-coupled` branches. The `notes/05` and `notes/06` that `reviews/08` refers to do not exist on `dev` yet.
+
+---
+
 ## Repository layout
 
 - `START.md`: initial problem sequence and framing.
 - `TERMINAL.md`: session rules and primary-source standards.
 - `HORSESHIT.md`: candid register of unphysical assumptions—both in the published NSWR literature and in our own current solvers—plus community codes (`ECOGEN`, `OpenMC 0.16` random-ray, `GeN-Foam`/`Moltres`, primary HRE electrolyte EOS) to address them.
-- `reviews/`: cross-family code, physics, chemistry, and cavity-benchmark reviews (`GPT-6.2 Astra` and `Kimi`).
+- `reviews/`: cross-family code, physics, chemistry, and cavity-benchmark reviews (`GPT-6.2 Astra`, `Kimi`, `Devin`).
 - `sources/`: initial literature survey (`00-survey-2026-11-27.md`) and scoping notes from [`nextember`](https://github.com/emberian/nextember).
 - `notes/`:
   - `01-cambridge-text-and-buckling-check.md`: decoded 2024 Cambridge equations/tables and re-evaluated buckling check.
   - `02-1d-reproduction-and-validation.md`: uranyl-solution criticality benchmarks, measured salt densities, Zubrin 3D transport results, and complete 1D coupled reproduction.
   - `03-static-density-and-frozen-2d-transport.md`: static density/salt/reflector Monte Carlo sweeps, 2D axisymmetric frozen-field transport (`B4C` inlet, `BeO`/`D2O` reflectors, Zivi slip, `UO2F2`), `#tooth` conservation/EOS audits, and generalized-inertia dynamic stability spectra.
   - `04-cavity-validation-photon-heating-and-coupled-2d.md`: NRTS spherical $\mathrm{UF}_6/\mathrm{D}_2\mathrm{O}$ cavity validation (Kunze et al. 1972) and NSWR vapor swaps, coupled neutron-photon moderator gamma heating, and self-consistent 2D $(r, z)$ subcritical ($100\text{ bar}$) and supercritical ($300\text{ bar}$) flow results.
+  - `07-oak-ridge-brine-phase-diagrams-and-mist-fragment-heating.md`: uranyl sulfate and fluoride phase boundaries from the Oak Ridge measurements, residual-liquid concentration along boiling, and fragment energy escape from mist droplets.
+  - `08-cnrs-flowing-fuel-benchmark-and-random-ray-coupling.md`: CNRS flowing-fuel benchmark (Tiberga et al. 2020) and OpenMC random-ray coupling.
 - `cambridge1d/`: 1D $P_1$ FEM moving-fuel diffusion + `CoolProp`/`IAPWS-IF97` Rayleigh FVM + equilibrium/frozen flashing de Laval nozzle solver.
 - `transport2d/`:
   - `cavity_benchmark.py`: Kunze et al. (1972) spherical $\mathrm{UF}_6/\mathrm{D}_2\mathrm{O}$ cavity validation and NSWR steam substitution.
@@ -51,6 +65,9 @@ Scope: steady and quasi-steady coupled neutronics, radiation heating, and compre
   - `frozen_field.py`: 2D axisymmetric $(r, z)$ continuous-energy OpenMC on frozen 1D boiling profiles (bare, upstream $\mathrm{B}_4\mathrm{C}$ feed bundle, radial $\mathrm{BeO}/\mathrm{D}_2\mathrm{O}$ reflectors, and Zivi slip).
   - `coupled_rz.py`: coupled 2D $(r, z)$ OpenMC + `IAPWS-95` subcritical/supercritical streamtube solver with 6-group delayed-neutron precursor advection.
   - `photon_and_stability.py`: coupled neutron-photon non-local reflector heating partition and 1D boiling stability / nozzle-choking analysis.
+  - `brine_thermodynamics.py`, `mist_fragment_heating.py`: brine phase boundaries and mist fragment-energy partition (notes/07).
+  - `cnrs_flowing_fuel_benchmark.py`: CNRS benchmark solver and random-ray driver (notes/08).
+  - `critical_surfaces_and_ceiling.py`: critical-surface search, salt/water spatial-separation cases, coupled neutron-photon reflector heat fraction and regenerative ceilings.
 
 ---
 

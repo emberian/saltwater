@@ -1,27 +1,19 @@
 """Linearized space-time dynamic stability spectrum of the coupled 1D boiling fissile channel.
 
-Resolves the dynamic stability gap noted in HORSESHIT.md by forming and solving the coupled
-58-state ordinary differential system x_dot = A x around the stationary critical boiling state
-of the 3 m core (N_z = 50 axial enthalpy cells + inlet mass-flux state G_0 + prompt neutron
-amplitude n + 6 advected delayed-neutron precursor groups C_1..C_6):
-
-1. Distributed two-phase enthalpy advection & volumetric expansion (Lahey & Moody 1993):
-     rho(h_i) dh_i/dt = q'''_i(n, h) - G_{i-1/2} (h_i - h_{i-1}) / dz,
-     G_i = G_0 - dz * sum_{j <= i} (d rho / d h)_j * (dh_j / dt),
-   capturing the exact boiling-boundary propagation delay and rapid two-phase expansion wave.
-2. Channel integral momentum dynamics from supply manifold through inlet B4C tube-bundle orifice
-   loss K_in * G_0^2 / (2 rho_0), channel inertia L * dG_0/dt, two-phase acceleration
-   (G_N^2 / rho_N - G_0^2 / rho_0), wall friction, and optional choked flashing-nozzle exit
-   back-pressure sensitivity (dp_exit / dG_N, dp_exit / dh_N).
-3. Exact spatial-perturbation FEM reactivity coupling:
-   Each cell sensitivity dk_eff / dh_i is computed directly from the 1D moving-fuel P_1 FEM
-   eigensolver perturbed at the converged steady profile, coupled to point kinetics with
-   prompt generation time Lambda = 1 / (v * nu * Sigma_f_eff) and 6 ENDF/B-VIII.0 delayed
-   groups subject to axial core-outflow loss lambda_flow = 1 / tau_res.
-
-Sweeps inlet orifice throttling K_in from 0 to 80 to locate both the real Ledinegg excursive
-root (sigma > 0, omega = 0) and complex conjugate density-wave / void-reactivity chugging
-eigenmodes (sigma +/- i * omega).
+Forms and solves the linearized differential system around the stationary critical boiling state
+of the 3 m core across three physical regimes:
+1. ``clamped_power_ledinegg``: Thermal power fixed at P = P* (neutronic feedback clamped off),
+   demonstrating the classic real positive Ledinegg excursive root at low inlet orifice loss K_in
+   and stabilization above the critical throttling threshold.
+2. ``coupled_constant_exit_pressure``: 50 axial enthalpy cells + inlet mass flux G_0 + prompt
+   neutron amplitude n + 6 advected delayed-neutron precursor groups C_1..C_6 under constant
+   chamber exit pressure, testing whether fast negative void feedback stabilizes the Ledinegg
+   and density-wave modes.
+3. ``coupled_compressible_choked_nozzle``: Adds the chamber pressure state p_ch(t) governed by
+   exact two-phase acoustic compressibility C_p = int_0^L (d rho / d p)_h dz integrated across
+   the boiling core and coupled to the choked equilibrium flashing nozzle mass-flux law
+   G_noz(p_ch, h_N):
+     C_p dp_ch/dt = G_0 - G_noz(p_ch, h_N) - int_0^L (d rho / d h)_p (dh/dt) dz.
 """
 
 from __future__ import annotations
@@ -29,7 +21,6 @@ from __future__ import annotations
 from dataclasses import replace
 import json
 import math
-from pathlib import Path
 
 import CoolProp.CoolProp as CP
 import numpy as np
@@ -42,15 +33,21 @@ U235_LAMBDA_6G = np.array([0.013336, 0.032739, 0.120780, 0.302780, 0.849490, 2.8
 U235_ALPHA_6G = np.array([0.035008, 0.180698, 0.172510, 0.386782, 0.158575, 0.066427], dtype=np.float64)
 
 
-def _eos_rho_and_drhodh(if97: CP.AbstractState, p_Pa: float, h_J_kg: float) -> tuple[float, float]:
-    dh = 250.0  # J/kg centered finite difference across smooth or two-phase state
+def _eos_partials_ph(if97: CP.AbstractState, p_Pa: float, h_J_kg: float) -> tuple[float, float, float]:
+    """Return (rho, (d rho / d h)_p, (d rho / d p)_h) in SI units."""
+    dh = 300.0
+    dp = 2000.0
     if97.update(CP.HmassP_INPUTS, h_J_kg, p_Pa)
     rho0 = float(if97.rhomass())
     if97.update(CP.HmassP_INPUTS, h_J_kg + dh, p_Pa)
-    rhop = float(if97.rhomass())
+    rhop_h = float(if97.rhomass())
     if97.update(CP.HmassP_INPUTS, h_J_kg - dh, p_Pa)
-    rhom = float(if97.rhomass())
-    return rho0, (rhop - rhom) / (2.0 * dh)
+    rhom_h = float(if97.rhomass())
+    if97.update(CP.HmassP_INPUTS, h_J_kg, p_Pa + dp)
+    rhop_p = float(if97.rhomass())
+    if97.update(CP.HmassP_INPUTS, h_J_kg, p_Pa - dp)
+    rhom_p = float(if97.rhomass())
+    return rho0, (rhop_h - rhom_h) / (2.0 * dh), max(1.0e-9, (rhop_p - rhom_p) / (2.0 * dp))
 
 
 def compute_linear_stability_spectrum(
@@ -63,7 +60,7 @@ def compute_linear_stability_spectrum(
     beta_total: float = 0.0065,
     K_in_values: list[float] | None = None,
 ) -> dict:
-    """Build the linearized Jacobian around the N_z-cell critical state and compute its eigenspectrum."""
+    """Build linearized Jacobians around the N_z-cell critical state and compute eigenspectra."""
     if K_in_values is None:
         K_in_values = [0.0, 2.0, 5.0, 10.0, 15.0, 25.0, 50.0, 100.0]
 
@@ -87,154 +84,179 @@ def compute_linear_stability_spectrum(
 
     rho_bar = np.empty(N_z, dtype=np.float64)
     drho_dh = np.empty(N_z, dtype=np.float64)
+    drho_dp = np.empty(N_z, dtype=np.float64)
     for i in range(N_z):
-        rho_bar[i], drho_dh[i] = _eos_rho_and_drhodh(if97, float(p_bar[i]), float(h_bar[i]))
+        rho_bar[i], drho_dh[i], drho_dp[i] = _eos_partials_ph(if97, float(p_bar[i]), float(h_bar[i]))
 
+    C_acoustic = float(np.sum(drho_dp) * dz)  # kg / (m^2 * Pa) = s^2 / m
     L_cm = 100.0 * L_m
 
-    def _fem_at_h(h_vec: np.ndarray, G_vec: np.ndarray) -> tuple[float, np.ndarray]:
+    def _fem_at_hp(h_vec: np.ndarray, dp_uniform: float, G_vec: np.ndarray) -> tuple[float, np.ndarray]:
         rho_v = np.empty(N_z, dtype=np.float64)
         T_v = np.empty(N_z, dtype=np.float64)
         for idx in range(N_z):
-            if97.update(CP.HmassP_INPUTS, float(h_vec[idx]), float(p_bar[idx]))
+            if97.update(CP.HmassP_INPUTS, float(h_vec[idx]), float(p_bar[idx]) + dp_uniform)
             rho_v[idx] = float(if97.rhomass())
             T_v[idx] = float(if97.T())
         Sa_corr, Sf, D_v, _ = ndata.evaluate_region(rho_v, T_v, spec.R_cm)
         u_cm_s = (G_vec / rho_v) * 100.0
         keff_v, _, phi_c = solve_neutronics_fem(L_cm, u_cm_s, Sa_corr, Sf, D_v, ndata.nu, ndata.v_cm_s)
         fiss_src = Sf * phi_c
-        w_q = fiss_src / np.sum(fiss_src)
-        return keff_v, w_q
+        return keff_v, fiss_src / np.sum(fiss_src)
 
     G_bar_vec = np.full(N_z, G0_bar, dtype=np.float64)
-    k0, w_q0 = _fem_at_h(h_bar, G_bar_vec)
-
-    # Exact cell-by-cell reactivity sensitivity dk/dh_j and power-shape Jacobian dw_q/dh_j
     dk_dh = np.zeros(N_z, dtype=np.float64)
     dq_dh_shape = np.zeros((N_z, N_z), dtype=np.float64)
-    dh_step = 500.0  # J/kg perturbation
+    dh_step = 500.0
     P_tot_per_cell_sum = float(np.sum(q_bar))
 
     for j in range(N_z):
         hp = h_bar.copy()
         hp[j] += dh_step
-        kp, wp = _fem_at_h(hp, G_bar_vec)
+        kp, wp = _fem_at_hp(hp, 0.0, G_bar_vec)
         hm = h_bar.copy()
         hm[j] -= dh_step
-        km, wm = _fem_at_h(hm, G_bar_vec)
+        km, wm = _fem_at_hp(hm, 0.0, G_bar_vec)
         dk_dh[j] = (kp - km) / (2.0 * dh_step)
         dq_dh_shape[:, j] = P_tot_per_cell_sum * (wp - wm) / (2.0 * dh_step)
 
-    # Prompt neutron generation time Lambda ~ 1 / (v * nu * Sigma_f_liq)
+    # Pressure reactivity coefficient dk/dp_ch (void collapse under positive chamber pressure perturbation!):
+    kp_p, wp_p = _fem_at_hp(h_bar, +5000.0, G_bar_vec)
+    km_p, wm_p = _fem_at_hp(h_bar, -5000.0, G_bar_vec)
+    dk_dp_ch = (kp_p - km_p) / 10000.0  # > 0 (pressure collapses steam bubbles -> positive reactivity!)
+    dq_dp_shape = P_tot_per_cell_sum * (wp_p - wm_p) / 10000.0
+
     Lambda_s = 1.0 / (ndata.v_cm_s * ndata.nu * ndata.Sigma_f0_cm)
     tau_res = float(np.sum(dz / u_bar))
-    lam_outflow = 1.0 / tau_res  # Mean core washout rate of delayed precursors [s^-1]
+    lam_outflow = 1.0 / tau_res
     beta_eff_flow = float(np.sum(beta_total * U235_ALPHA_6G * (U235_LAMBDA_6G / (U235_LAMBDA_6G + lam_outflow))))
 
-    # Choked flashing-nozzle exit pressure sensitivity at fixed throat area A*:
-    # For choked throat G_throat(p_exit, h_exit) * A* = G_N * A_core:
+    # Choked flashing-nozzle mass-flux sensitivities dG_noz/dp_ch and dG_noz/dh_N at fixed throat area A*:
     noz0 = solve_hem_nozzle(st, A_core_m2=spec.area_m2, sound_speed_mode="hem_landau")
-    # At choked sonic throat, G*(p_ex, h_ex) scales ~ p_ex / sqrt(x_ex(h_ex)):
-    # Compute finite-difference sensitivities (dp_ex / dG_N)_h and (dp_ex / dh_N)_G holding A_throat = noz0.throat.A_m2!
-    # Specifically, since mdot_throat(p_ex, h_ex) is proportional to p_ex at nearly self-similar steam quality:
-    dp_dGN_choked = float(p_bar[-1]) / G0_bar
-    # Perturb exit enthalpy h_N by +2 kJ/kg at p_N to measure throat area shift dA*/dh_N -> dp_ex/dh_N:
-    st_hpert = replace(st, outlet_h_J_kg=(st.outlet_h_J_kg if st.outlet_h_J_kg > 0 else float(h_bar[-1])) + 2000.0)
-    noz_hp = solve_hem_nozzle(st_hpert, A_core_m2=spec.area_m2, sound_speed_mode="hem_landau")
-    dlnA_dh = (noz_hp.throat.A_m2 - noz0.throat.A_m2) / (2000.0 * noz0.throat.A_m2)
-    dp_dhN_choked = float(p_bar[-1]) * dlnA_dh
+    A_throat_ratio = noz0.throat.A_m2 / spec.area_m2
+    # Perturb exit pressure by +5000 Pa and exit enthalpy by +2000 J/kg:
+    p_ex0 = st.outlet_p_Pa if st.outlet_p_Pa > 0 else float(p_bar[-1])
+    h_ex0 = st.outlet_h_J_kg if st.outlet_h_J_kg > 0 else float(h_bar[-1])
 
-    # Assemble state space x = [dh_0..dh_{N_z-1}, dG_0, dn_rel, dC_1..dC_6] of size M = N_z + 8
-    M_dim = N_z + 8
-    idx_G0 = N_z
-    idx_n = N_z + 1
-    idx_C0 = N_z + 2
+    noz_pp = solve_hem_nozzle(replace(st, outlet_p_Pa=p_ex0 + 5000.0, outlet_h_J_kg=h_ex0), A_core_m2=spec.area_m2, sound_speed_mode="hem_landau")
+    noz_pm = solve_hem_nozzle(replace(st, outlet_p_Pa=p_ex0 - 5000.0, outlet_h_J_kg=h_ex0), A_core_m2=spec.area_m2, sound_speed_mode="hem_landau")
+    G_th_0 = noz0.throat.rho_kg_m3 * noz0.throat.u_m_s
+    dGnoz_dp = A_throat_ratio * (noz_pp.throat.rho_kg_m3 * noz_pp.throat.u_m_s - noz_pm.throat.rho_kg_m3 * noz_pm.throat.u_m_s) / 10000.0
 
-    def _evaluate_rhs(x: np.ndarray, K_in: float, choked_exit_bc: bool) -> np.ndarray:
-        dh = x[:N_z]
-        dG0 = x[idx_G0]
-        dn = x[idx_n]
-        dC = x[idx_C0:]
+    noz_hp = solve_hem_nozzle(replace(st, outlet_p_Pa=p_ex0, outlet_h_J_kg=h_ex0 + 2000.0), A_core_m2=spec.area_m2, sound_speed_mode="hem_landau")
+    noz_hm = solve_hem_nozzle(replace(st, outlet_p_Pa=p_ex0, outlet_h_J_kg=h_ex0 - 2000.0), A_core_m2=spec.area_m2, sound_speed_mode="hem_landau")
+    dGnoz_dhN = A_throat_ratio * (noz_hp.throat.rho_kg_m3 * noz_hp.throat.u_m_s - noz_hm.throat.rho_kg_m3 * noz_hm.throat.u_m_s) / 4000.0
 
-        # Forward continuity + enthalpy march for dh_dot[i] and dG[i]:
-        dh_dot = np.empty(N_z, dtype=np.float64)
-        dG = np.empty(N_z, dtype=np.float64)
-        dG_prev = dG0
-        for i in range(N_z):
-            h_im1_bar = h_in if i == 0 else h_bar[i - 1]
-            dh_im1 = 0.0 if i == 0 else dh[i - 1]
-            dq_i = q_bar[i] * dn + float(np.dot(dq_dh_shape[i, :], dh))
-            adv_pert = dG_prev * (h_bar[i] - h_im1_bar) / dz + G0_bar * (dh[i] - dh_im1) / dz
-            dh_dot[i] = (dq_i - adv_pert) / rho_bar[i]
-            dG[i] = dG_prev - dz * drho_dh[i] * dh_dot[i]
-            dG_prev = dG[i]
+    def _run_mode(mode: str, K_in: float) -> dict:
+        if mode == "clamped_power_ledinegg":
+            dim = N_z + 1  # [dh_0..dh_{N_z-1}, dG_0]
+        elif mode == "coupled_constant_exit_pressure":
+            dim = N_z + 8  # [dh, dG_0, dn, dC_1..6]
+        elif mode == "coupled_compressible_choked_nozzle":
+            dim = N_z + 9  # [dh, dG_0, dn, dC_1..6, dp_ch]
+        else:
+            raise ValueError(mode)
 
-        # Momentum ODE: L * d(dG0)/dt = -d(dp_in) - d(dp_accel) - d(dp_fric) - d(dp_exit)
-        ddp_in = K_in * (G0_bar / rho_in) * dG0
-        # Exit acceleration pressure drop d(G_N^2 / rho_N - G_0^2 / rho_0)
-        rho_N = rho_bar[-1]
-        ddp_accel = (2.0 * G0_bar / rho_N) * dG[-1] - (G0_bar**2 / rho_N**2) * drho_dh[-1] * dh[-1] - (2.0 * G0_bar / rho_in) * dG0
-        # Channel wall friction f = 0.015
-        ddp_fric = 0.0
-        for i in range(N_z):
-            f_coef = 0.015 * dz / (2.0 * D_m)
-            ddp_fric += f_coef * ((2.0 * G0_bar / rho_bar[i]) * dG[i] - (G0_bar**2 / rho_bar[i] ** 2) * drho_dh[i] * dh[i])
+        def _rhs(x: np.ndarray) -> np.ndarray:
+            dh = x[:N_z]
+            dG0 = x[N_z]
+            dn = 0.0 if mode == "clamped_power_ledinegg" else x[N_z + 1]
+            dC = np.zeros(6) if mode == "clamped_power_ledinegg" else x[N_z + 2 : N_z + 8]
+            dp_ch = x[N_z + 8] if mode == "coupled_compressible_choked_nozzle" else 0.0
 
-        ddp_exit = (dp_dGN_choked * dG[-1] + dp_dhN_choked * dh[-1]) if choked_exit_bc else 0.0
-        dG0_dot = -(ddp_in + ddp_accel + ddp_fric + ddp_exit) / L_m
+            dh_dot = np.empty(N_z, dtype=np.float64)
+            dG = np.empty(N_z, dtype=np.float64)
+            dG_prev = dG0
+            # Under compressible chamber mode, dp_ch/dt is determined simultaneously with dh_dot:
+            # First evaluate dh_dot (which depends on state x, not dp_ch/dt in enthalpy form minus small work dp/dt/rho):
+            for i in range(N_z):
+                h_im1_bar = h_in if i == 0 else h_bar[i - 1]
+                dh_im1 = 0.0 if i == 0 else dh[i - 1]
+                if mode == "clamped_power_ledinegg":
+                    dq_i = 0.0
+                else:
+                    dq_i = q_bar[i] * dn + float(np.dot(dq_dh_shape[i, :], dh)) + dq_dp_shape[i] * dp_ch
+                adv_pert = dG_prev * (h_bar[i] - h_im1_bar) / dz + G0_bar * (dh[i] - dh_im1) / dz
+                dh_dot[i] = (dq_i - adv_pert) / rho_bar[i]
+                if mode != "coupled_compressible_choked_nozzle":
+                    dG[i] = dG_prev - dz * drho_dh[i] * dh_dot[i]
+                    dG_prev = dG[i]
 
-        # Point-kinetics with spatial FEM enthalpy feedback and advected precursors:
-        # At stationary equilibrium (n_bar = 1): C_m_bar = beta_m / ((lambda_m + lam_outflow) * Lambda)
-        dk_pert = float(np.dot(dk_dh, dh))
-        dn_dot = (dk_pert / Lambda_s) - (beta_eff_flow / Lambda_s) * dn + float(np.sum(U235_LAMBDA_6G * dC))
-        dC_dot = np.empty(6, dtype=np.float64)
-        for m in range(6):
-            beta_m = beta_total * U235_ALPHA_6G[m]
-            # Inlet velocity perturbation also modulates washout rate d(lam_outflow) = (lam_outflow / G0_bar) * dG0
-            C_m_bar = beta_m / ((U235_LAMBDA_6G[m] + lam_outflow) * Lambda_s)
-            d_washout = (lam_outflow / G0_bar) * dG0 * C_m_bar
-            dC_dot[m] = (beta_m / Lambda_s) * dn - (U235_LAMBDA_6G[m] + lam_outflow) * dC[m] - d_washout
+            if mode == "coupled_compressible_choked_nozzle":
+                dG_noz = dGnoz_dp * dp_ch + dGnoz_dhN * dh[-1]
+                exp_term = float(np.sum(drho_dh * dh_dot) * dz)
+                dp_ch_dot = (dG0 - dG_noz - exp_term) / C_acoustic
+                # Reconstruct local dG[i] including uniform acoustic compression drho_dp[i] * dp_ch_dot:
+                dG_prev = dG0
+                for i in range(N_z):
+                    dG[i] = dG_prev - dz * (drho_dh[i] * dh_dot[i] + drho_dp[i] * dp_ch_dot)
+                    dG_prev = dG[i]
+            else:
+                dp_ch_dot = 0.0
 
-        out = np.empty(M_dim, dtype=np.float64)
-        out[:N_z] = dh_dot
-        out[idx_G0] = dG0_dot
-        out[idx_n] = dn_dot
-        out[idx_C0:] = dC_dot
-        return out
+            ddp_in = K_in * (G0_bar / rho_in) * dG0
+            rho_N = rho_bar[-1]
+            drho_N = drho_dh[-1] * dh[-1] + drho_dp[-1] * dp_ch
+            ddp_accel = (2.0 * G0_bar / rho_N) * dG[-1] - (G0_bar**2 / rho_N**2) * drho_N - (2.0 * G0_bar / rho_in) * dG0
+            ddp_fric = 0.0
+            for i in range(N_z):
+                f_coef = 0.015 * dz / (2.0 * D_m)
+                drho_i = drho_dh[i] * dh[i] + drho_dp[i] * dp_ch
+                ddp_fric += f_coef * ((2.0 * G0_bar / rho_bar[i]) * dG[i] - (G0_bar**2 / rho_bar[i] ** 2) * drho_i)
+
+            dG0_dot = -(ddp_in + ddp_accel + ddp_fric + dp_ch) / L_m
+
+            if mode == "clamped_power_ledinegg":
+                out = np.empty(dim, dtype=np.float64)
+                out[:N_z] = dh_dot
+                out[N_z] = dG0_dot
+                return out
+
+            dk_pert = float(np.dot(dk_dh, dh)) + dk_dp_ch * dp_ch
+            dn_dot = (dk_pert / Lambda_s) - (beta_eff_flow / Lambda_s) * dn + float(np.sum(U235_LAMBDA_6G * dC))
+            dC_dot = np.empty(6, dtype=np.float64)
+            for m in range(6):
+                beta_m = beta_total * U235_ALPHA_6G[m]
+                C_m_bar = beta_m / ((U235_LAMBDA_6G[m] + lam_outflow) * Lambda_s)
+                d_washout = (lam_outflow / G0_bar) * dG0 * C_m_bar
+                dC_dot[m] = (beta_m / Lambda_s) * dn - (U235_LAMBDA_6G[m] + lam_outflow) * dC[m] - d_washout
+
+            out = np.empty(dim, dtype=np.float64)
+            out[:N_z] = dh_dot
+            out[N_z] = dG0_dot
+            out[N_z + 1] = dn_dot
+            out[N_z + 2 : N_z + 8] = dC_dot
+            if mode == "coupled_compressible_choked_nozzle":
+                out[N_z + 8] = dp_ch_dot
+            return out
+
+        A_mat = np.zeros((dim, dim), dtype=np.float64)
+        for col in range(dim):
+            e_vec = np.zeros(dim, dtype=np.float64)
+            scale_c = 100.0 if col < N_z else (100.0 if col == N_z + 8 else 1.0e-4)
+            e_vec[col] = scale_c
+            A_mat[:, col] = (_rhs(e_vec) - _rhs(-e_vec)) / (2.0 * scale_c)
+
+        evals, _ = eig(A_mat)
+        order = np.argsort(-np.real(evals))
+        dom = evals[order[:6]]
+        osc_candidates = [ev for ev in evals if abs(np.imag(ev)) > 0.05 and np.real(ev) > -25.0]
+        osc_candidates.sort(key=lambda z: -np.real(z))
+        top_osc = osc_candidates[0] if osc_candidates else 0.0j
+        max_re = float(np.max(np.real(evals)))
+        return {
+            "K_in": K_in,
+            "dp_inlet_orifice_bar": K_in * (0.5 * rho_in * u0_m_s**2) * 1.0e-5,
+            "stable": bool(max_re < 0.0),
+            "max_growth_rate_s_inv": max_re,
+            "dominant_oscillatory_re_s_inv": float(np.real(top_osc)),
+            "dominant_oscillatory_freq_Hz": float(abs(np.imag(top_osc)) / (2.0 * math.pi)),
+            "top_eigenvalues": [{"re": float(np.real(z)), "im": float(np.imag(z))} for z in dom[:4]],
+        }
 
     sweeps = {}
-    for bc_label, choked_bc in [("constant_exit_pressure", False), ("choked_flashing_nozzle", True)]:
-        bc_list = []
-        for K_in in K_in_values:
-            A_mat = np.zeros((M_dim, M_dim), dtype=np.float64)
-            eps = 1.0e-6
-            for col in range(M_dim):
-                e_vec = np.zeros(M_dim, dtype=np.float64)
-                scale_c = 100.0 if col < N_z else 1.0e-4
-                e_vec[col] = scale_c
-                A_mat[:, col] = (_evaluate_rhs(e_vec, K_in, choked_bc) - _evaluate_rhs(-e_vec, K_in, choked_bc)) / (2.0 * scale_c)
-
-            evals, _ = eig(A_mat)
-            # Filter out fast prompt-neutron jump mode (~ -beta/Lambda ~ -100 s^-1) to inspect dominant modes
-            order = np.argsort(-np.real(evals))
-            dom = evals[order[:6]]
-            osc_candidates = [ev for ev in evals if abs(np.imag(ev)) > 0.05 and np.real(ev) > -20.0]
-            osc_candidates.sort(key=lambda z: -np.real(z))
-            top_osc = osc_candidates[0] if osc_candidates else 0.0j
-
-            max_re = float(np.max(np.real(evals)))
-            bc_list.append(
-                {
-                    "K_in": K_in,
-                    "dp_inlet_orifice_bar": K_in * (0.5 * rho_in * u0_m_s**2) * 1.0e-5,
-                    "stable": bool(max_re < 0.0),
-                    "max_growth_rate_s_inv": max_re,
-                    "dominant_oscillatory_re_s_inv": float(np.real(top_osc)),
-                    "dominant_oscillatory_freq_Hz": float(abs(np.imag(top_osc)) / (2.0 * math.pi)),
-                    "top_eigenvalues": [{"re": float(np.real(z)), "im": float(np.imag(z))} for z in dom[:4]],
-                }
-            )
-        sweeps[bc_label] = bc_list
+    for m_name in ["clamped_power_ledinegg", "coupled_constant_exit_pressure", "coupled_compressible_choked_nozzle"]:
+        sweeps[m_name] = [_run_mode(m_name, K_in) for K_in in K_in_values]
 
     return {
         "steady_reference": {
@@ -245,8 +267,10 @@ def compute_linear_stability_spectrum(
             "tau_residence_s": tau_res,
             "beta_static": beta_total,
             "beta_eff_flow": beta_eff_flow,
-            "dp_dGN_choked_Pa_m2_s_kg": dp_dGN_choked,
-            "dp_dhN_choked_Pa_kg_J": dp_dhN_choked,
+            "C_acoustic_s2_m": C_acoustic,
+            "dk_dp_chamber_pcm_per_bar": dk_dp_ch * 1.0e5 * 1.0e5,
+            "dGnoz_dp_s_m": dGnoz_dp,
+            "dGnoz_dhN_kg_m2_s_per_J_kg": dGnoz_dhN,
         },
-        "boundary_condition_sweeps": sweeps,
+        "mode_sweeps": sweeps,
     }

@@ -7,6 +7,7 @@ Run this file directly to write the compact results document to stdout.
 """
 
 import json
+import re
 from bisect import bisect_left
 from math import sqrt
 from statistics import fmean
@@ -206,6 +207,128 @@ def sulfate_boiling_elevation_k(molarity_label: float, pressure_bar: float) -> f
     return bubble_c + 273.15 - pure_k
 
 
+SALT_MASS_KG_MOL = {"sulfate": 0.36609, "fluoride": 0.30803}
+WATER_MASS_KG_MOL = 0.01801528
+MAP_PRESSURES_BAR = (25, 50, 75, 100, 150, 200)
+
+
+def feed_wt_pct(salt, mol_pct):
+    """Binary formula-unit mole percent to anhydrous solute weight percent."""
+    if not 0 <= mol_pct <= 100:
+        raise ValueError("Require a mole percent between 0 and 100")
+    salt_mass = mol_pct * SALT_MASS_KG_MOL[salt]
+    return 100 * salt_mass / (salt_mass + (100 - mol_pct) * WATER_MASS_KG_MOL)
+
+
+def _order(bubble, boundary):
+    if boundary[1] < bubble[0]:
+        return "boundary below bubble band"
+    if bubble[1] < boundary[0]:
+        return "bubble band below boundary"
+    return "bands overlap"
+
+
+def _cloud_near_saturation(m, p):
+    """Interpolate at equal overpressure where fixed-p rows lack common support."""
+    try:
+        return sulfate_cloud_c(m, p), "fixed-pressure interpolation"
+    except ValueError:
+        pass
+    rows = SULFATE_PRESSURE_FITS
+    i = bisect_left([r[0] for r in rows], m)
+    if i == 0 or i == len(rows) or m == rows[i][0]:
+        return None, None
+    left, right = rows[i-1], rows[i]
+    f = (m - left[0]) / (right[0] - left[0])
+    pref = (1-f) * left[2] + f * right[2]
+    dp = p - pref
+    if not 0 <= dp <= min(r[4] - r[2] for r in (left, right)):
+        return None, None
+    temp = sum(w * (r[1] + r[3]*dp) for w, r in ((1-f, left), (f, right)))
+    return temp, "interpolation between measured rows at equal overpressure"
+
+
+def isobaric_phase_path(salt, feed_weight_pct, pressure_bar, bpe_k=(0.0, 5.0)):
+    """Screen an initially dissolved feed on heating at fixed absolute pressure.
+
+    The BPE interval is imposed. Fluoride comparisons use closed-tube graph
+    temperatures and a +/-3 K graph-reading allowance. The pressure shift is unknown. Solvent loss and total-feed quality have different denominators.
+    """
+    from CoolProp.CoolProp import PropsSI
+
+    if not (0 < feed_weight_pct < 100 and 25 <= pressure_bar <= 200
+            and 0 <= bpe_k[0] <= bpe_k[1] < float("inf")):
+        raise ValueError("Invalid feed, pressure or BPE interval")
+    w = feed_weight_pct / 100
+    m0 = w / ((1-w) * SALT_MASS_KG_MOL[salt])
+    ts = PropsSI("T", "P", pressure_bar * 1e5, "Q", 0, "Water") - 273.15
+    bubble = [ts + v for v in bpe_k]
+    row = dict(salt=salt, feed_wt_pct=feed_weight_pct, feed_mol_kg=m0,
+               feed_mol_pct=100*m0/(m0 + 1/WATER_MASS_KG_MOL), p_bar=pressure_bar,
+               water_Tsat_C=ts, assumed_bubble_C=bubble)
+    if salt == "fluoride":
+        if FLUORIDE_BASIC_SOLID[0][0] <= feed_weight_pct <= FLUORIDE_BASIC_SOLID[-1][0]:
+            t = _interpolate(FLUORIDE_BASIC_SOLID, feed_weight_pct)
+            boundary = "basic solid"
+        elif FLUORIDE_CLOUD[0][0] <= feed_weight_pct <= FLUORIDE_CLOUD[-1][0]:
+            t = fluoride_closed_tube_cloud_c(feed_weight_pct)
+            boundary = "second liquid"
+        else:
+            raise ValueError("Feed outside digitized fluoride onset branches")
+        row.update(closed_tube_boundary=boundary, reference_onset_C=t,
+                   reference_order=_order(bubble, [t-3, t+3]),
+                   bubble_minus_reference_K=[v-t for v in bubble],
+                   order_vs_333C_invariant=_order(bubble, [333, 333]),
+                   regime="closed-tube reference comparison with unknown isobaric shift")
+        return row
+
+    if not SULFATE_PRESSURE_FITS[0][0] <= m0 <= 4.02:
+        raise ValueError("Select a dilute, initially soluble sulfate feed in the pressure series")
+    tc, method = _cloud_near_saturation(m0, pressure_bar)
+    row.update(cloud_C=tc, cloud_method=method)
+    if tc is not None:
+        row["bubble_minus_cloud_K"] = [v-tc for v in bubble]
+        # Observed maximum absolute residual in the selected optical readings.
+        # This separate stress test is descriptive, not a confidence interval.
+        fit_error = max(abs(sulfate_cloud_c(m, p) - t) for m, p, t in SULFATE_OPTICAL)
+        row["order_with_selected_fit_residual"] = _order(bubble, [tc-fit_error, tc+fit_error])
+        order = _order(bubble, [tc, tc])
+        if order == "boundary below bubble band":
+            regime = ("nominal subcooled second liquid" if row["order_with_selected_fit_residual"]
+                      == "bands overlap" else "subcooled second liquid")
+            row.update(regime=regime, solvent_evaporated_fraction=0.0,
+                       vapor_mass_fraction_of_feed=0.0)
+        elif order == "bands overlap":
+            row["regime"] = "feed cloud and boiling order depends on BPE"
+        else:
+            row["regime"] = "boiling first with unresolved subsequent concentration path"
+    elif bubble[1] < min(t for _, t, _ in SULFATE_WANG) and 181 <= bubble[0] <= bubble[1] <= 287:
+        # Secoy's stable monohydrate chord decreases in m over this interval.
+        # Both endpoint compositions are on the liquid side just before onset.
+        onset_w = [sulfate_saturation_mass_fraction(t) for t in reversed(bubble)]
+        ms = [wc / (1-wc) / SALT_MASS_KG_MOL[salt] for wc in onset_w]
+        solvent = [1-m0/m for m in ms]
+        row.update(regime="boiling first, then monohydrate (liquidus chord)",
+                   hydrate_onset_mol_kg=ms, solvent_evaporated_fraction=solvent,
+                   vapor_mass_fraction_of_feed=[(1-w)*v for v in solvent])
+    else:
+        row["regime"] = "outside joint support of cloud and liquidus data"
+    return row
+
+
+def isobaric_map():
+    rows = []
+    for p in MAP_PRESSURES_BAR:
+        for salt in ("sulfate", "fluoride"):
+            feeds = [feed_wt_pct(salt, mol_pct) for mol_pct in (1, 2)]
+            if salt == "fluoride":
+                feeds += [5, 9.5, 13.5, 19]
+            rows.extend(isobaric_phase_path(salt, w, p) for w in feeds)
+    return {"assumed_BPE_K": [0, 5], "fluoride_graph_reading_K": 3,
+            "sulfate_liquidus_basis": "Secoy 181-287 C chord with unknown pressure correction",
+            "rows": rows}
+
+
 def _residuals(differences):
     errors = list(differences)
     return {
@@ -268,11 +391,23 @@ def measured_sections() -> dict:
     }
 
 
+def results_json(sections):
+    """Keep each numeric row of the isobar and mist tables on one line."""
+    fields = []
+    for name, value in sections.items():
+        field = json.dumps({name: value}, allow_nan=False, indent=2)[2:-2]
+        if name in ("isobaric_phase_map", "mist"):
+            field = re.sub(r"\[\n(?: *[-+0-9.eE]+,?\n)+ *\]",
+                           lambda row: json.dumps(json.loads(row[0])), field)
+        fields.append(field)
+    return "{\n" + ",\n".join(fields) + "\n}"
+
+
 if __name__ == "__main__":
     if __package__:
-        from .mist_fragment_heating import geometry_summary
+        from .mist_fragment_heating import geometry_summary, mist_results
     else:
-        from mist_fragment_heating import geometry_summary
+        from mist_fragment_heating import geometry_summary, mist_results
 
     results = measured_sections()
     results["sphere_geometry"] = geometry_summary()
@@ -282,4 +417,6 @@ if __name__ == "__main__":
         ["Y-91", 8.90, 0.09], ["Zr-95", 9.22, 0.12], ["Mo-99", 8.70, 0.08],
         ["Te-132", 7.17, 0.07], ["Ba-140", 6.67, 0.06], ["Ce-141", 6.58, 0.08],
     ]
-    print(json.dumps(results, allow_nan=False, indent=2))
+    results["isobaric_phase_map"] = isobaric_map()
+    results["mist"] = mist_results()
+    print(results_json(results))

@@ -36,6 +36,7 @@ Scope: steady and quasi-steady coupled neutronics, radiation heating, and compre
 - `notes/`:
   - `01-cambridge-text-and-buckling-check.md`: decoded 2024 Cambridge equations/tables and re-evaluated buckling check.
   - `02-1d-reproduction-and-validation.md`: uranyl-solution criticality benchmarks, measured salt densities, Zubrin 3D transport results, and complete 1D coupled reproduction.
+  - `03-static-density-and-frozen-2d-transport.md`: static density/salt/reflector Monte Carlo sweeps, 2D axisymmetric frozen-field transport (`B4C` inlet, `BeO`/`D2O` reflectors, Zivi slip, `UO2F2`), `#tooth` conservation/EOS audits, and generalized-inertia dynamic stability spectra.
 - `cambridge1d/`: 1D $P_1$ FEM moving-fuel diffusion + `CoolProp`/`IAPWS-IF97` Rayleigh FVM + equilibrium/frozen flashing de Laval nozzle solver.
 - `transport2d/`:
   - `cavity_benchmark.py`: Kunze et al. (1972) spherical $\mathrm{UF}_6/\mathrm{D}_2\mathrm{O}$ cavity validation and NSWR steam substitution.

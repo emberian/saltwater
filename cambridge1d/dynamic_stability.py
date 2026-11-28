@@ -88,7 +88,9 @@ def compute_linear_stability_spectrum(
     for i in range(N_z):
         rho_bar[i], drho_dh[i], drho_dp[i] = _eos_partials_ph(if97, float(p_bar[i]), float(h_bar[i]))
 
-    C_acoustic = float(np.sum(drho_dp) * dz)  # kg / (m^2 * Pa) = s^2 / m
+    C_isen = float(np.sum(drho_dp + drho_dh / rho_bar) * dz)  # int_0^L (d rho / d p)_s dz = int dz / c_HEM^2 > 0
+    if C_isen <= 0.0:
+        raise RuntimeError(f"Non-positive isentropic acoustic capacitance C_isen={C_isen}")
     L_cm = 100.0 * L_m
 
     def _fem_at_hp(h_vec: np.ndarray, dp_uniform: float, G_vec: np.ndarray) -> tuple[float, np.ndarray]:
@@ -164,11 +166,11 @@ def compute_linear_stability_spectrum(
             dC = np.zeros(6) if mode == "clamped_power_ledinegg" else x[N_z + 2 : N_z + 8]
             dp_ch = x[N_z + 8] if mode == "coupled_compressible_choked_nozzle" else 0.0
 
-            dh_dot = np.empty(N_z, dtype=np.float64)
-            dG = np.empty(N_z, dtype=np.float64)
+            # Exact linear superposition for dh_dot and dG across all cells:
+            # First march inhomogeneous state response (h0_dot, dG0_vec) at dp_ch_dot = 0:
+            h0_dot = np.empty(N_z, dtype=np.float64)
+            dG0_vec = np.empty(N_z, dtype=np.float64)
             dG_prev = dG0
-            # Under compressible chamber mode, dp_ch/dt is determined simultaneously with dh_dot:
-            # First evaluate dh_dot (which depends on state x, not dp_ch/dt in enthalpy form minus small work dp/dt/rho):
             for i in range(N_z):
                 h_im1_bar = h_in if i == 0 else h_bar[i - 1]
                 dh_im1 = 0.0 if i == 0 else dh[i - 1]
@@ -177,22 +179,31 @@ def compute_linear_stability_spectrum(
                 else:
                     dq_i = q_bar[i] * dn + float(np.dot(dq_dh_shape[i, :], dh)) + dq_dp_shape[i] * dp_ch
                 adv_pert = dG_prev * (h_bar[i] - h_im1_bar) / dz + G0_bar * (dh[i] - dh_im1) / dz
-                dh_dot[i] = (dq_i - adv_pert) / rho_bar[i]
-                if mode != "coupled_compressible_choked_nozzle":
-                    dG[i] = dG_prev - dz * drho_dh[i] * dh_dot[i]
-                    dG_prev = dG[i]
+                h0_dot[i] = (dq_i - adv_pert) / rho_bar[i]
+                dG0_vec[i] = dG_prev - dz * drho_dh[i] * h0_dot[i]
+                dG_prev = dG0_vec[i]
 
             if mode == "coupled_compressible_choked_nozzle":
-                dG_noz = dGnoz_dp * dp_ch + dGnoz_dhN * dh[-1]
-                exp_term = float(np.sum(drho_dh * dh_dot) * dz)
-                dp_ch_dot = (dG0 - dG_noz - exp_term) / C_acoustic
-                # Reconstruct local dG[i] including uniform acoustic compression drho_dp[i] * dp_ch_dot:
-                dG_prev = dG0
+                # Homogeneous unit response (h1_dot, dG1_vec) to dp_ch_dot = 1 (including advected compression):
+                h1_dot = np.empty(N_z, dtype=np.float64)
+                dG1_vec = np.empty(N_z, dtype=np.float64)
+                dG1_prev = 0.0
                 for i in range(N_z):
-                    dG[i] = dG_prev - dz * (drho_dh[i] * dh_dot[i] + drho_dp[i] * dp_ch_dot)
-                    dG_prev = dG[i]
+                    h_im1_bar = h_in if i == 0 else h_bar[i - 1]
+                    adv_1 = dG1_prev * (h_bar[i] - h_im1_bar) / dz
+                    h1_dot[i] = (1.0 - adv_1) / rho_bar[i]
+                    dG1_vec[i] = dG1_prev - dz * (drho_dh[i] * h1_dot[i] + drho_dp[i])
+                    dG1_prev = dG1_vec[i]
+
+                dG_noz = dGnoz_dp * dp_ch + dGnoz_dhN * dh[-1]
+                # Enforce exact exit continuity dG[-1] = dG0_vec[-1] + dp_ch_dot * dG1_vec[-1] == dG_noz:
+                dp_ch_dot = (dG_noz - dG0_vec[-1]) / dG1_vec[-1]
+                dh_dot = h0_dot + dp_ch_dot * h1_dot
+                dG = dG0_vec + dp_ch_dot * dG1_vec
             else:
                 dp_ch_dot = 0.0
+                dh_dot = h0_dot
+                dG = dG0_vec
 
             ddp_in = K_in * (G0_bar / rho_in) * dG0
             rho_N = rho_bar[-1]
@@ -267,7 +278,7 @@ def compute_linear_stability_spectrum(
             "tau_residence_s": tau_res,
             "beta_static": beta_total,
             "beta_eff_flow": beta_eff_flow,
-            "C_acoustic_s2_m": C_acoustic,
+            "C_isentropic_s2_m": C_isen,
             "dk_dp_chamber_pcm_per_bar": dk_dp_ch * 1.0e5 * 1.0e5,
             "dGnoz_dp_s_m": dGnoz_dp,
             "dGnoz_dhN_kg_m2_s_per_J_kg": dGnoz_dhN,
